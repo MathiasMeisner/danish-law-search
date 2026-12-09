@@ -26,3 +26,10 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Verified:** Paragraph counts match the XML (forvaltningsloven 46 of 46; forbrugeraftaleloven 41 of 43, the other 2 are in an annex). No duplicate paragraphs per law. Ingest run twice gives the same result (replaced, not doubled). 526 paragraphs in total. No repealed paragraphs in the database.
 - **First look at keyword search, and why it must be measured:** Postgres' Danish stemmer turns "opsige" into `ops` but "opsigelse" into `opsig`, so the two forms do not match. Searching "opsige lejemål varsel" with all words required returned nothing. With any word allowed, the top hit was forbrugeraftaleloven, not the tenancy law's rules on termination. Not fixed on purpose: this is the baseline that embeddings and hybrid search will be measured against.
 - **Open:** Some paragraphs only make sense with their chapter ("Dette kapitel kan ikke fraviges"). Whether to add the chapter heading to the searchable text is a decision for the eval set to settle.
+
+## 2026-12-09 · Switch from TypeScript to Python
+
+- **Human:** Decided to switch to Python before more code was written. Reason: retrieval tooling (local embedding models, reference BM25 implementations, eval tools) is strongest in Python, and the language set across projects becomes more complete.
+- **Agent:** Rewrote fetch, parse and ingest in Python (standard library XML parser, psycopg). Postgres, schema and decisions unchanged.
+- **Verified the rewrite is faithful:** Before deleting the TypeScript code, saved an md5 fingerprint over every loaded paragraph (law, id, chapter, citation, text). After loading with Python: same 526 paragraphs, same fingerprint.
+- **Bug found by verification:** A refetched file did not match the original byte for byte. Python wrote the XML as text, and on Windows that turned the source's `\r\n` into `\r\r\n`. Parsing hid it, since the XML parser ignores the extra character. Fixed by storing the downloaded bytes as served. Refetch now identical.

@@ -2,7 +2,7 @@
 
 Search and question answering over Danish law (Retsinformation), built to measure what actually works:
 
-- keyword search (PostgreSQL full-text, Danish configuration)
+- keyword search with BM25
 - semantic search (embeddings with pgvector)
 - hybrid of the two
 
@@ -12,15 +12,17 @@ on a fixed set of questions, with answers that cite the paragraph they come from
 
 ## Run locally
 
-Requires Node 22+ and Docker.
+Requires Python 3.12+ and Docker.
 
 ```
 cp .env.example .env
-npm install
-npm run db:up
-npm run db:check
-npm run fetch    # downloads the laws in data/laws.json
-npm run ingest   # splits them into paragraphs and loads Postgres
+python -m venv .venv
+.venv/Scripts/activate          # Windows; on macOS/Linux: source .venv/bin/activate
+pip install -e .
+docker compose up -d --wait
+python -m lawsearch.check_db     # smoke test: Postgres and pgvector
+python -m lawsearch.fetch        # downloads the laws in data/laws.json
+python -m lawsearch.ingest       # splits them into paragraphs and loads Postgres
 ```
 
 ## Source

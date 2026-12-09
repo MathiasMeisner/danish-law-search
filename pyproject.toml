@@ -1,0 +1,15 @@
+[project]
+name = "danish-law-search"
+version = "0.1.0"
+description = "Search and question answering over Danish law (Retsinformation), with measured retrieval: BM25, embeddings and hybrid."
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.2",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lawsearch"]

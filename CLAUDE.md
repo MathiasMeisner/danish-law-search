@@ -20,7 +20,8 @@ Search and question answering over Danish law from Retsinformation. The point is
 ## Working rules
 - The agent may run git (init, add, commit). Short commit messages, no Co-Authored-By trailer. Push needs a remote the human has set up. Never rewrite history without asking.
 - When changing code: name the file and function first. Keep changes small and in scope.
-- Verify before claiming done: typecheck, and for DB work a real run against Postgres from the host.
+- Python 3.12, standard library first. Run modules with `python -m lawsearch.<module>` from the repo root, in `.venv`.
+- Verify before claiming done: tests, and for DB work a real run against Postgres from the host.
 - Everything in this repo is written as if public: English, no personal details. Never commit secrets.
 - Respect the source: fetch politely (one request at a time), and do not commit downloaded documents.
 
