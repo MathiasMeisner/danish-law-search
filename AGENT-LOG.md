@@ -33,3 +33,13 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Agent:** Rewrote fetch, parse and ingest in Python (standard library XML parser, psycopg). Postgres, schema and decisions unchanged.
 - **Verified the rewrite is faithful:** Before deleting the TypeScript code, saved an md5 fingerprint over every loaded paragraph (law, id, chapter, citation, text). After loading with Python: same 526 paragraphs, same fingerprint.
 - **Bug found by verification:** A refetched file did not match the original byte for byte. Python wrote the XML as text, and on Windows that turned the source's `\r\n` into `\r\r\n`. Parsing hid it, since the XML parser ignores the extra character. Fixed by storing the downloaded bytes as served. Refetch now identical.
+
+## 2026-12-09 · Step 2: real BM25 in Postgres
+
+- **Human:** Required real BM25, not "something similar", after the agent pointed out that Postgres' built-in `ts_rank` is not BM25 (no idf, no length normalization).
+- **Agent:** Built BM25 in Postgres: three materialized views (term frequency per chunk, chunk length, document frequency per term) and a SQL function `bm25_search`. Tokenizing stays Postgres' Danish configuration. Kept `ts_rank` as a baseline method. Added `python -m lawsearch.search` to try queries by hand.
+- **How it is proven:** A test compares our top-10 chunks and scores with bm25s (Lucene method), an independent implementation, fed the exact same tokens. So it checks the scoring, which is ours, not the tokenizing.
+- **Mistake caught by the test:** The first run failed on every query: same ranking, but our scores were exactly 2.2 times higher. 2.2 is k1 + 1. The agent had read the wrong function in the reference code and assumed the textbook formula. Lucene dropped the (k1 + 1) factor in version 8 because it scales all scores equally. Fixed to follow Lucene exactly, rather than adjusting the test.
+- **Seen failing on purpose:** With idf removed, all 7 queries fail. With term frequency ignored, 6 of 7 fail (the seventh query is a single rare word that occurs once per paragraph, so tf does not matter there). Restored: 7 of 7 pass.
+- **Also fixed:** Some laws use non-breaking spaces ("§\xa028"), which made citations look different. Normalized in the parser.
+- **First impression, not a result:** On "opsige lejemål varsel", BM25 puts the tenancy law's § 169 (the tenant's right to terminate) first. `ts_rank` puts the consumer contracts law first. One query proves nothing. The eval set decides.

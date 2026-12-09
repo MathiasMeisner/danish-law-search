@@ -97,6 +97,7 @@ def _text_of(el: ET.Element) -> str:
 
 
 def _clean(text: str) -> str:
-    text = re.sub(r"[ \t]+", " ", text)
+    # Some laws use non-breaking spaces ("§\xa028"). Normalize so citations look the same everywhere.
+    text = re.sub(r"[ \t\xa0]+", " ", text)
     text = re.sub(r"\s*\n\s*", "\n", text)
     return text.strip()

@@ -29,6 +29,11 @@ def main() -> None:
                     )
             print(f"loaded {law.name}: {len(chunks)} paragraphs")
 
+        # BM25 statistics depend on all chunks. Order matters: the last two read chunk_term.
+        for view in ("chunk_term", "chunk_len", "term_df"):
+            conn.execute(f"REFRESH MATERIALIZED VIEW {view}")
+        print("refreshed BM25 statistics")
+
 
 if __name__ == "__main__":
     main()

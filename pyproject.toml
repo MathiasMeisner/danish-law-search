@@ -7,6 +7,13 @@ dependencies = [
     "psycopg[binary]>=3.2",
 ]
 
+[project.optional-dependencies]
+# bm25s is only the independent reference that tests check our BM25 against.
+dev = ["pytest>=8", "bm25s>=0.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
