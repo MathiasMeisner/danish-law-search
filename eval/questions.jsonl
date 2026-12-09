@@ -1,0 +1,61 @@
+{"id": "fvl-01", "question": "Må en sagsbehandler behandle min sag, hvis hun er gift med min nabo, som jeg er i strid med?", "relevant": ["Forvaltningsloven § 3"], "kind": "paraphrase"}
+{"id": "fvl-02", "question": "Må jeg tage en advokat med til møde med kommunen?", "relevant": ["Forvaltningsloven § 8"], "kind": "paraphrase"}
+{"id": "fvl-03", "question": "Har jeg ret til at se papirerne i min egen sag hos kommunen?", "relevant": ["Forvaltningsloven § 9", "Offentlighedsloven § 8"], "kind": "paraphrase"}
+{"id": "fvl-04", "question": "Skal kommunen forklare, hvorfor jeg har fået afslag?", "relevant": ["Forvaltningsloven § 22", "Forvaltningsloven § 24"], "kind": "paraphrase"}
+{"id": "fvl-05", "question": "Jeg fik et afslag i telefonen. Kan jeg få begrundelsen på skrift?", "relevant": ["Forvaltningsloven § 23"], "kind": "wording"}
+{"id": "fvl-06", "question": "Skal der stå i afgørelsen, hvordan og hvor jeg kan klage?", "relevant": ["Forvaltningsloven § 25"], "kind": "wording"}
+{"id": "fvl-07", "question": "Må kommunen træffe afgørelse ud fra oplysninger om mig, som jeg aldrig har set?", "relevant": ["Forvaltningsloven § 19"], "kind": "paraphrase"}
+{"id": "fvl-08", "question": "Kan jeg bede myndigheden vente med afgørelsen, til jeg har sagt min mening?", "relevant": ["Forvaltningsloven § 21"], "kind": "paraphrase"}
+{"id": "fvl-09", "question": "Har offentligt ansatte tavshedspligt?", "relevant": ["Forvaltningsloven § 27"], "kind": "wording"}
+{"id": "fvl-10", "question": "Skal kommunen hjælpe mig, hvis jeg ikke ved, hvordan jeg søger?", "relevant": ["Forvaltningsloven § 7"], "kind": "paraphrase"}
+{"id": "ofl-01", "question": "Kan alle forlange at se dokumenter hos en offentlig myndighed?", "relevant": ["Offentlighedsloven § 7"], "kind": "wording"}
+{"id": "ofl-02", "question": "Hvor lang tid må en myndighed være om at svare på en anmodning om aktindsigt?", "relevant": ["Offentlighedsloven § 39"], "kind": "wording"}
+{"id": "ofl-03", "question": "Kan man få aktindsigt i, hvem der søgte et job i kommunen?", "relevant": ["Offentlighedsloven § 21"], "kind": "paraphrase"}
+{"id": "ofl-04", "question": "Kan jeg få at se, hvad der står i ministerens kalender?", "relevant": ["Offentlighedsloven § 22"], "kind": "wording"}
+{"id": "ofl-05", "question": "Hvor klager jeg, hvis jeg får afslag på aktindsigt?", "relevant": ["Offentlighedsloven § 37"], "kind": "wording"}
+{"id": "ofl-06", "question": "Kan man få aktindsigt i mails, som medarbejderne i en styrelse har sendt til hinanden?", "relevant": ["Offentlighedsloven § 23"], "kind": "paraphrase"}
+{"id": "ofl-07", "question": "Kan jeg via aktindsigt se andre borgeres økonomi?", "relevant": ["Offentlighedsloven § 30"], "kind": "paraphrase"}
+{"id": "ofl-08", "question": "Kan jeg bestemme, om jeg vil have dokumenterne på papir eller elektronisk?", "relevant": ["Offentlighedsloven § 40"], "kind": "paraphrase"}
+{"id": "dbl-01", "question": "Må kommunen bruge mit CPR-nummer?", "relevant": ["Databeskyttelsesloven § 11"], "kind": "paraphrase"}
+{"id": "dbl-02", "question": "Hvilke oplysninger om mig må min arbejdsgiver behandle?", "relevant": ["Databeskyttelsesloven § 12"], "kind": "paraphrase"}
+{"id": "dbl-03", "question": "Må en webshop give mine kundeoplysninger videre til et andet firma, der vil sende mig reklamer?", "relevant": ["Databeskyttelsesloven § 13"], "kind": "paraphrase"}
+{"id": "dbl-04", "question": "Hvor kan jeg klage, hvis en virksomhed misbruger mine personoplysninger?", "relevant": ["Databeskyttelsesloven § 39"], "kind": "wording"}
+{"id": "dbl-05", "question": "Kan jeg få erstatning, hvis mine personoplysninger er blevet behandlet ulovligt?", "relevant": ["Databeskyttelsesloven § 40"], "kind": "wording"}
+{"id": "dbl-06", "question": "Hvad er straffen for at bryde reglerne om persondata?", "relevant": ["Databeskyttelsesloven § 41"], "kind": "paraphrase"}
+{"id": "dbl-07", "question": "Kan jeg blive registreret som dårlig betaler, hvis jeg skylder penge til det offentlige?", "relevant": ["Databeskyttelsesloven § 15", "Databeskyttelsesloven § 16"], "kind": "paraphrase"}
+{"id": "fl-01", "question": "Hvor mange feriedage optjener man om måneden?", "relevant": ["Ferieloven § 5"], "kind": "paraphrase"}
+{"id": "fl-02", "question": "Hvor mange ugers betalt ferie har man ret til om året?", "relevant": ["Ferieloven § 4", "Ferieloven § 15"], "kind": "wording"}
+{"id": "fl-03", "question": "Jeg blev syg lige inden min ferie. Skal jeg stadig holde den?", "relevant": ["Ferieloven § 12"], "kind": "wording"}
+{"id": "fl-04", "question": "Kan jeg gemme noget af min ferie til næste år?", "relevant": ["Ferieloven § 21"], "kind": "paraphrase"}
+{"id": "fl-05", "question": "Kan jeg få ferie, jeg ikke har holdt, udbetalt som penge?", "relevant": ["Ferieloven § 23", "Ferieloven § 24"], "kind": "paraphrase"}
+{"id": "fl-06", "question": "Hvordan får jeg mine feriepenge udbetalt?", "relevant": ["Ferieloven § 32"], "kind": "paraphrase"}
+{"id": "fl-07", "question": "Er det min chef, der bestemmer, hvornår jeg holder ferie?", "relevant": ["Ferieloven § 9"], "kind": "paraphrase"}
+{"id": "fl-08", "question": "Jeg er blevet fyret. Skal jeg holde min sommerferie i opsigelsesperioden?", "relevant": ["Ferieloven § 11"], "kind": "paraphrase"}
+{"id": "fl-09", "question": "Hvornår bliver ferietillægget udbetalt?", "relevant": ["Ferieloven § 18"], "kind": "wording"}
+{"id": "ll-01", "question": "Hvor lang opsigelse har jeg, når jeg vil flytte fra min lejlighed?", "relevant": ["Lejeloven § 175", "Lejeloven § 169"], "kind": "paraphrase"}
+{"id": "ll-02", "question": "Hvor stort et depositum må udlejer kræve?", "relevant": ["Lejeloven § 59"], "kind": "wording"}
+{"id": "ll-03", "question": "Hvornår må min udlejer sige mig op?", "relevant": ["Lejeloven § 171", "Lejeloven § 170"], "kind": "paraphrase"}
+{"id": "ll-04", "question": "Må jeg leje min lejlighed ud, mens jeg er på studieophold i udlandet?", "relevant": ["Lejeloven § 158"], "kind": "paraphrase"}
+{"id": "ll-05", "question": "Må jeg leje et af værelserne i min lejlighed ud til en anden?", "relevant": ["Lejeloven § 157"], "kind": "paraphrase"}
+{"id": "ll-06", "question": "Der var skimmel og et ødelagt vindue, da jeg flyttede ind. Hvor hurtigt skal jeg sige det til udlejer?", "relevant": ["Lejeloven § 91"], "kind": "paraphrase"}
+{"id": "ll-07", "question": "Hvornår skal jeg senest have mit varmeregnskab?", "relevant": ["Lejeloven § 75"], "kind": "paraphrase"}
+{"id": "ll-08", "question": "Kan udlejer smide mig ud, hvis jeg ikke betaler husleje?", "relevant": ["Lejeloven § 182"], "kind": "paraphrase"}
+{"id": "ll-09", "question": "Hvad sker der med lejligheden, hvis min mand, der står på kontrakten, dør?", "relevant": ["Lejeloven § 163"], "kind": "paraphrase"}
+{"id": "ll-10", "question": "Kan udlejer sætte huslejen op, fordi han har sat nye vinduer i?", "relevant": ["Lejeloven § 128"], "kind": "paraphrase"}
+{"id": "ll-11", "question": "Må udlejer komme ind i min lejlighed?", "relevant": ["Lejeloven § 102"], "kind": "paraphrase"}
+{"id": "ll-12", "question": "Hvilken stand skal lejligheden være i, når jeg flytter ud?", "relevant": ["Lejeloven § 187"], "kind": "paraphrase"}
+{"id": "fal-01", "question": "Hvor mange dage har jeg til at fortryde et køb på nettet?", "relevant": ["Forbrugeraftaleloven § 19", "Forbrugeraftaleloven § 18"], "kind": "paraphrase"}
+{"id": "fal-02", "question": "Hvor hurtigt skal butikken give mig pengene tilbage, når jeg har fortrudt?", "relevant": ["Forbrugeraftaleloven § 22"], "kind": "paraphrase"}
+{"id": "fal-03", "question": "Må et firma ringe til mig og prøve at sælge mig noget?", "relevant": ["Forbrugeraftaleloven § 4"], "kind": "paraphrase"}
+{"id": "fal-04", "question": "Jeg har fået en pakke, jeg ikke har bestilt. Skal jeg betale for den?", "relevant": ["Forbrugeraftaleloven § 6"], "kind": "paraphrase"}
+{"id": "fal-05", "question": "Hvordan kommer jeg ud af et abonnement?", "relevant": ["Forbrugeraftaleloven § 28", "Forbrugeraftaleloven § 28 a"], "kind": "paraphrase"}
+{"id": "fal-06", "question": "Må en webshop tage betaling for ekstra ydelser, som var krydset af på forhånd?", "relevant": ["Forbrugeraftaleloven § 31"], "kind": "paraphrase"}
+{"id": "bl-01", "question": "Hvor mange ugers orlov har en far ret til?", "relevant": ["Barselsloven § 9", "Barselsloven § 7"], "kind": "paraphrase"}
+{"id": "bl-02", "question": "Hvornår må man gå på barsel før fødslen?", "relevant": ["Barselsloven § 6"], "kind": "paraphrase"}
+{"id": "bl-03", "question": "Hvornår skal jeg fortælle min chef, at jeg er gravid?", "relevant": ["Barselsloven § 15"], "kind": "paraphrase"}
+{"id": "bl-04", "question": "Får man mere barsel, hvis man får tvillinger?", "relevant": ["Barselsloven § 14 a"], "kind": "paraphrase"}
+{"id": "bl-05", "question": "Hvor mange penge får man om ugen i barselsdagpenge?", "relevant": ["Barselsloven § 35"], "kind": "wording"}
+{"id": "bl-06", "question": "Hvad sker der med barslen, hvis vores nyfødte skal ligge på hospitalet?", "relevant": ["Barselsloven § 14"], "kind": "paraphrase"}
+{"id": "bl-07", "question": "Kan jeg få barselsdagpenge, når jeg har mit eget firma?", "relevant": ["Barselsloven § 28"], "kind": "paraphrase"}
+{"id": "bl-08", "question": "Kan jeg få penge, hvis jeg skal være hjemme hos mit alvorligt syge barn?", "relevant": ["Barselsloven § 26"], "kind": "paraphrase"}
+{"id": "bl-09", "question": "Hvor mange uger med barselsdagpenge har en far ret til?", "relevant": ["Barselsloven § 21"], "kind": "wording"}

@@ -43,3 +43,18 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Seen failing on purpose:** With idf removed, all 7 queries fail. With term frequency ignored, 6 of 7 fail (the seventh query is a single rare word that occurs once per paragraph, so tf does not matter there). Restored: 7 of 7 pass.
 - **Also fixed:** Some laws use non-breaking spaces ("§\xa028"), which made citations look different. Normalized in the parser.
 - **First impression, not a result:** On "opsige lejemål varsel", BM25 puts the tenancy law's § 169 (the tenant's right to terminate) first. `ts_rank` puts the consumer contracts law first. One query proves nothing. The eval set decides.
+
+## 2026-12-09 · Step 3: fixed question set and first measurement
+
+- **Agent:** Wrote 61 questions in a citizen's own words, each with the paragraph(s) that answer it, checked against the full paragraph text (`eval/questions.jsonl`). Each question is labelled `wording` (15: uses the law's own key word, e.g. "depositum") or `paraphrase` (46: everyday words, e.g. "CPR-nummer" where the law says "personnummer"). The labels are the agent's judgement. The set is fixed: it is not changed to make a method look better.
+- **Agent:** Added `python -m lawsearch.evaluate`. It reports hit@1/5/10 (share of questions with a correct paragraph in the top k) and MRR (how high the first correct paragraph is, on average). No model calls, no cost.
+- **Result (baseline):**
+
+  | method | hit@1 | hit@5 | hit@10 | MRR |
+  |---|---|---|---|---|
+  | BM25 | 0.26 | 0.48 | 0.49 | 0.34 |
+  | ts_rank | 0.21 | 0.41 | 0.54 | 0.30 |
+
+  On `wording` questions BM25 is clearly better (hit@5 0.93 vs 0.60). On `paraphrase` questions both are poor (hit@5 0.33 vs 0.35), and ts_rank finds more in the top 10.
+- **Why, found by looking at the misses, not guessed:** (1) Postgres' Danish stop-word list does not include question words like "hvornår" (in 20 of 526 paragraphs), "hvordan" (7) or "får" (14). In law text they are rare, so BM25's idf gives them high weight, and paragraphs that happen to contain "hvornår" outrank the topic. ts_rank has no idf, so it is hurt less. (2) Vocabulary mismatch: "sige op" never matches "opsigelse", "tvillinger" is not in the laws at all. Only a method that matches meaning can fix (2).
+- **Not fixed yet on purpose:** Removing question words from the query is the obvious next change. It will be measured against this baseline on the same set.

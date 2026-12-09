@@ -24,6 +24,7 @@ python -m lawsearch.check_db     # smoke test: Postgres and pgvector
 python -m lawsearch.fetch        # downloads the laws in data/laws.json
 python -m lawsearch.ingest       # splits them into paragraphs and loads Postgres
 python -m lawsearch.search "hvor lang opsigelse har en lejer"
+python -m lawsearch.evaluate     # measure retrieval on the fixed question set
 pytest                           # needs the loaded database
 ```
 
@@ -34,6 +35,17 @@ BM25 is computed inside Postgres ([db/init/03_bm25.sql](db/init/03_bm25.sql)): t
 To show it is BM25 and not something similar, [tests/test_bm25_reference.py](tests/test_bm25_reference.py) compares every top-10 score with an independent implementation ([bm25s](https://github.com/xhluca/bm25s), Lucene method) on the same tokens. The test has been seen failing when the formula is broken on purpose.
 
 At this size (526 paragraphs) a hand-written BM25 is enough. At millions of documents I would use a search engine built for it (Elasticsearch/OpenSearch, or a Postgres extension such as ParadeDB).
+
+## Measurement
+
+[eval/questions.jsonl](eval/questions.jsonl) holds 61 questions in everyday Danish, each with the paragraph(s) that answer it. The set is fixed, so methods can be compared on equal terms. hit@k is the share of questions with a correct paragraph in the top k; MRR rewards finding it high up.
+
+| method | hit@1 | hit@5 | hit@10 | MRR |
+|---|---|---|---|---|
+| BM25 | 0.26 | 0.48 | 0.49 | 0.34 |
+| ts_rank (Postgres built-in) | 0.21 | 0.41 | 0.54 | 0.30 |
+
+BM25 wins when the question uses the law's own words (hit@5 0.93 vs 0.60 on those 15 questions). Both fail when it does not (hit@5 about 0.33 on 46 questions): "sige op" never matches "opsigelse". That gap is what semantic search is for. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
 
 ## Source
 
