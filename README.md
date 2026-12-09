@@ -19,6 +19,8 @@ cp .env.example .env
 npm install
 npm run db:up
 npm run db:check
+npm run fetch    # downloads the laws in data/laws.json
+npm run ingest   # splits them into paragraphs and loads Postgres
 ```
 
 ## Source

@@ -12,7 +12,9 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
-    "db:check": "tsx src/check-db.ts"
+    "db:check": "tsx src/check-db.ts",
+    "fetch": "tsx src/fetch.ts",
+    "ingest": "tsx src/ingest.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -21,6 +23,7 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.1",
     "pg": "^8.23.1"
   }
 }
