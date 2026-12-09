@@ -1,0 +1,23 @@
+services:
+  postgres:
+    # Postgres 17 with the pgvector extension (stores embeddings and searches by similarity).
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lawsearch}
+      POSTGRES_USER: ${POSTGRES_USER:-lawsearch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-password}
+    ports:
+      # Loopback only: the dev password is public.
+      - "127.0.0.1:${POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP, not the socket: during init scripts Postgres runs a temporary socket-only server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

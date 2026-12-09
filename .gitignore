@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+# Downloaded source documents: fetched again by script, not committed.
+data/raw/
