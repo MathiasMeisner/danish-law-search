@@ -15,6 +15,7 @@ Search and question answering over Danish law from Retsinformation. The point is
 ## Measurement rules
 - No claim about search quality without a number from the eval set. Retrieval evals use no model and cost nothing.
 - Keep the question set fixed between runs. Change it only on purpose, and log why.
+- Look outside before each major step (new retrieval method, hybrid, answering): read how others built it and where it failed for them (practitioner threads, docs, papers). Treat what you find as ideas to test, not truths. Log what was taken and what was rejected, and why.
 - Free by default: open local models and free tiers only. A paid service needs the human's explicit yes, a cost estimate first, and a hard spending cap on anything public.
 
 ## Working rules

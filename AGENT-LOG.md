@@ -74,3 +74,11 @@ Format: task · what the agent did and how it was verified · where the human st
 
   BM25 now finds every `wording` question in the top 5 (was 14 of 15). `paraphrase` stays low (0.35). ts_rank lost slightly, which fits: it has no idf, so the question words were never its problem. Kept, because it fixes a known flaw in BM25 and costs nothing.
 - **Verified:** BM25 reference test still 7 of 7 (it tests the scoring function directly, which is unchanged).
+
+## 2026-12-10 · Outside input before embeddings
+
+- **Human:** Brought a practitioner thread (r/Rag, about 8 months old) about hybrid search that still performed poorly: BM25 + pgvector + a reranker, around 57-60% accuracy on product data.
+- **What it confirmed:** Build the measurement before the search: the thread's author had a number but no fixed question set, so changes could not be compared. Combine with Reciprocal Rank Fusion, not a weighted sum of raw scores: BM25 and cosine scores live on different scales, so a 0.6/0.4 sum is fragile.
+- **What it added, as ideas to test later:** A reranker cannot fix retrieval that missed the right chunk. Hybrid can lose to vectors alone, so it must be measured, not assumed. One embedding over a long text dilutes its meaning, so long paragraphs may be missed more often. Possible experiments after hybrid, all with free local models: HyDE or query rewriting (aimed at the everyday-words gap), a local reranker, filtering by law.
+- **Rejected:** A tool recommendation in the thread that read as self-promotion.
+- **Rule added (human's request):** Look outside before each major step, treat it as ideas to test, and log what was taken and rejected.
