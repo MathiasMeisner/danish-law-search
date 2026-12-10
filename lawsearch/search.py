@@ -5,9 +5,23 @@
 """
 
 import argparse
+import re
 import sys
 
 from lawsearch.db import connect
+
+# Pure question words say what kind of answer is wanted, not what the question is about.
+# Postgres' Danish stop-word list keeps some of them, and since they are rare in law text,
+# BM25's idf gives them high weight. Verbs like "må" and "kan" are kept on purpose:
+# "må ikke" is how a law says something is forbidden.
+# The list was written before measuring and is not tuned to the question set.
+QUESTION_WORDS = re.compile(
+    r"\b(hvornår|hvordan|hvorfor|hvad|hvem|hvilken|hvilket|hvilke)\b", re.IGNORECASE
+)
+
+
+def clean_query(query: str) -> str:
+    return QUESTION_WORDS.sub(" ", query)
 
 # Each method returns (chunk_id, score) best first.
 METHODS = {
@@ -25,7 +39,7 @@ METHODS = {
 
 
 def search(conn, query: str, method: str = "bm25", k: int = 10) -> list[tuple[int, float]]:
-    return conn.execute(METHODS[method], {"q": query, "k": k}).fetchall()
+    return conn.execute(METHODS[method], {"q": clean_query(query), "k": k}).fetchall()
 
 
 def main() -> None:

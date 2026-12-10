@@ -58,3 +58,19 @@ Format: task · what the agent did and how it was verified · where the human st
   On `wording` questions BM25 is clearly better (hit@5 0.93 vs 0.60). On `paraphrase` questions both are poor (hit@5 0.33 vs 0.35), and ts_rank finds more in the top 10.
 - **Why, found by looking at the misses, not guessed:** (1) Postgres' Danish stop-word list does not include question words like "hvornår" (in 20 of 526 paragraphs), "hvordan" (7) or "får" (14). In law text they are rare, so BM25's idf gives them high weight, and paragraphs that happen to contain "hvornår" outrank the topic. ts_rank has no idf, so it is hurt less. (2) Vocabulary mismatch: "sige op" never matches "opsigelse", "tvillinger" is not in the laws at all. Only a method that matches meaning can fix (2).
 - **Not fixed yet on purpose:** Removing question words from the query is the obvious next change. It will be measured against this baseline on the same set.
+
+## 2026-12-10 · Step 4: remove question words from the query
+
+- **Agent:** Strips pure question words (hvornår, hvordan, hvorfor, hvad, hvem, hvilken, hvilket, hvilke) from the query before searching, for both methods. "Må" and "kan" are kept on purpose: "må ikke" is how a law says something is forbidden. "Får" is kept too: it is a verb, not a question word. The list was written before measuring and has not been tuned to the question set.
+- **Prediction before measuring:** a small gain, not a jump, because the main problem is different words for the same thing.
+- **Result, same 61 questions:**
+
+  | method | hit@1 | hit@5 | hit@10 | MRR |
+  |---|---|---|---|---|
+  | BM25 before | 0.26 | 0.48 | 0.49 | 0.34 |
+  | BM25 after | 0.26 | 0.51 | 0.51 | 0.35 |
+  | ts_rank before | 0.21 | 0.41 | 0.54 | 0.30 |
+  | ts_rank after | 0.21 | 0.39 | 0.52 | 0.29 |
+
+  BM25 now finds every `wording` question in the top 5 (was 14 of 15). `paraphrase` stays low (0.35). ts_rank lost slightly, which fits: it has no idf, so the question words were never its problem. Kept, because it fixes a known flaw in BM25 and costs nothing.
+- **Verified:** BM25 reference test still 7 of 7 (it tests the scoring function directly, which is unchanged).

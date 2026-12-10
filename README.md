@@ -42,10 +42,10 @@ At this size (526 paragraphs) a hand-written BM25 is enough. At millions of docu
 
 | method | hit@1 | hit@5 | hit@10 | MRR |
 |---|---|---|---|---|
-| BM25 | 0.26 | 0.48 | 0.49 | 0.34 |
-| ts_rank (Postgres built-in) | 0.21 | 0.41 | 0.54 | 0.30 |
+| BM25 | 0.26 | 0.51 | 0.51 | 0.35 |
+| ts_rank (Postgres built-in) | 0.21 | 0.39 | 0.52 | 0.29 |
 
-BM25 wins when the question uses the law's own words (hit@5 0.93 vs 0.60 on those 15 questions). Both fail when it does not (hit@5 about 0.33 on 46 questions): "sige op" never matches "opsigelse". That gap is what semantic search is for. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
+Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". That gap is what semantic search is for. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
 
 ## Source
 
