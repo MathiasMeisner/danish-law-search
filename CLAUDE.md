@@ -15,7 +15,7 @@ Search and question answering over Danish law from Retsinformation. The point is
 ## Measurement rules
 - No claim about search quality without a number from the eval set. Retrieval evals use no model and cost nothing.
 - Keep the question set fixed between runs. Change it only on purpose, and log why.
-- Spend money carefully: small models, a cost estimate before any paid run, and a hard spending cap on anything public.
+- Free by default: open local models and free tiers only. A paid service needs the human's explicit yes, a cost estimate first, and a hard spending cap on anything public.
 
 ## Working rules
 - The agent may run git (init, add, commit). Short commit messages, no Co-Authored-By trailer. Push needs a remote the human has set up. Never rewrite history without asking.
