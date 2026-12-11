@@ -128,3 +128,10 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Result, 10 questions:** retrieval found a correct paragraph in 8. In all 8, the answer cited it. No invented source numbers. Where retrieval missed (2), the model abstained once and answered anyway once.
 - **What the numbers do not show, from reading the answers:** Citing the right paragraph is not the same as answering correctly. One answer says it cannot answer and then answers. One (where retrieval missed) gives a fluent but empty answer instead of abstaining. Several add a sentence from an unrelated source. Human verdicts go in `eval/answers.md`.
 - **Finding:** Temperature 0 did not give identical answers: 6 of 10 changed wording between two runs, probably GPU arithmetic. So one run of an answer eval is a sample, not a fixed result.
+
+## 2026-12-11 · Step 7b: reading the answers
+
+- **Human stepped in:** Said he cannot judge legal correctness, and he is right: that needs a domain expert. Agreed to judge something a non-expert can check instead, faithfulness: does the answer say what the source text says? Four questions per answer: is each claim in the cited source, does it answer the question, is anything unrelated added, is an "if" turned into a certainty. The human asked the agent to do the check.
+- **Result:** 2 correct (one is a correct abstention), 6 partly, 2 wrong. The automatic numbers said "cites a correct paragraph: 8 of 8". Read by a person, 1 of those 8 is fully right.
+- **Errors seen, by kind:** unrelated sources mixed in (4), a claim pinned to the wrong source (2), an "if" turned into a flat answer (1), a claim not in any source (1), the key sentence left out (1), answering instead of abstaining when retrieval missed (1).
+- **Lesson:** Citation checks catch invented sources, not wrong answers. The gap between 8/8 and 1/8 is the main finding of this step.

@@ -1,5 +1,10 @@
 # Answers for review (gemma3:4b, top 5 vector sources)
 
+Verdicts: checked by the agent against the source text with four questions (is each claim in the cited source; does it answer the question; is anything unrelated added; is an 'if' turned into a certainty). This is a faithfulness check by one reviewer, not a legal review.
+
+Result: 2 correct (one of them a correct abstention), 6 partly, 2 wrong.
+
+
 - questions: 10
 - retrieval found a correct paragraph in the 5 sources: 8/10
 - answer cites a correct paragraph, when retrieval found one: 8/8
@@ -14,7 +19,7 @@
 - Correct paragraph(s): Forvaltningsloven § 3
 - Sources given: [1] Forvaltningsloven § 8, [2] Lejeloven § 160, [3] Forvaltningsloven § 3, [4] Lejeloven § 165, [5] Forvaltningsloven § 6
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. Right paragraph and right direction, and § 6 is used correctly. But the law says inhabil *if* the spouse has a special interest in the case; the answer turns that 'if' into a flat 'no'.
 
 ## fvl-07: Må kommunen træffe afgørelse ud fra oplysninger om mig, som jeg aldrig har set?
 
@@ -23,7 +28,7 @@
 - Correct paragraph(s): Forvaltningsloven § 19
 - Sources given: [1] Forvaltningsloven § 19, [2] Offentlighedsloven § 38, [3] Lejeloven § 5, [4] Offentlighedsloven § 13, [5] Lejeloven § 194
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: correct. Matches § 19, including the two conditions (against the party, of significant importance) and the exception in stk. 2.
 
 ## ofl-03: Kan man få aktindsigt i, hvem der søgte et job i kommunen?
 
@@ -32,7 +37,7 @@
 - Correct paragraph(s): Offentlighedsloven § 21
 - Sources given: [1] Offentlighedsloven § 21, [2] Offentlighedsloven § 41, [3] Forvaltningsloven § 9 a, [4] Forvaltningsloven § 16, [5] Offentlighedsloven § 38
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. The content is right (§ 21: no access to hiring cases), but the answer opens with 'I cannot answer' and then answers. Confusing for a reader.
 
 ## dbl-01: Må kommunen bruge mit CPR-nummer?
 
@@ -41,7 +46,7 @@
 - Correct paragraph(s): Databeskyttelsesloven § 11
 - Sources given: [1] Lejeloven § 5, [2] Forvaltningsloven § 33, [3] Forvaltningsloven § 32 a, [4] Lejeloven § 4, [5] Offentlighedsloven § 38
 - Found: False · Cites correct: False · Abstained: True · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: correct (abstained). Retrieval missed: none of the five sources is about CPR numbers. Saying it cannot answer is the right behaviour.
 
 ## dbl-07: Kan jeg blive registreret som dårlig betaler, hvis jeg skylder penge til det offentlige?
 
@@ -50,7 +55,7 @@
 - Correct paragraph(s): Databeskyttelsesloven § 15, Databeskyttelsesloven § 16
 - Sources given: [1] Databeskyttelsesloven § 16, [2] Databeskyttelsesloven § 18, [3] Barselsloven § 3 a, [4] Barselsloven § 51, [5] Barselsloven § 53
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. 7,500 kr. is right. But the law lists four alternative conditions (two reminders OR attachment OR judgment OR acknowledgement); the answer says reminders AND attachment. It also adds an unrelated sentence about maternity benefit.
 
 ## fl-06: Hvordan får jeg mine feriepenge udbetalt?
 
@@ -59,7 +64,7 @@
 - Correct paragraph(s): Ferieloven § 32
 - Sources given: [1] Ferieloven § 32, [2] Barselsloven § 25, [3] Ferieloven § 18, [4] Ferieloven § 34, [5] Ferieloven § 26
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. The main point (apply via Feriepengeinfo) is right. The 'tro og love' sentence is true (§ 32, stk. 2) but cited as source [2], which is the maternity act.
 
 ## ll-03: Hvornår må min udlejer sige mig op?
 
@@ -68,7 +73,7 @@
 - Correct paragraph(s): Lejeloven § 171, Lejeloven § 170
 - Sources given: [1] Lejeloven § 176, [2] Lejeloven § 194, [3] Lejeloven § 184, [4] Lejeloven § 187, [5] Databeskyttelsesloven § 17
 - Found: False · Cites correct: False · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: wrong. Retrieval missed § 170/171. The answer is circular ('may terminate if you have been terminated under § 171') and describes the form of a notice, not when it is allowed. It should have abstained.
 
 ## ll-09: Hvad sker der med lejligheden, hvis min mand, der står på kontrakten, dør?
 
@@ -77,7 +82,7 @@
 - Correct paragraph(s): Lejeloven § 163
 - Sources given: [1] Lejeloven § 98, [2] Lejeloven § 163, [3] Lejeloven § 103, [4] Lejeloven § 165, [5] Lejeloven § 104
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: wrong. The key rule, § 163 stk. 1 (the spouse may continue the lease), is the answer to this question and is left out. It discusses cases 'without a spouse' instead, misreads stk. 3 (business premises), and cites § 98 (fire).
 
 ## fal-03: Må et firma ringe til mig og prøve at sælge mig noget?
 
@@ -86,7 +91,7 @@
 - Correct paragraph(s): Forbrugeraftaleloven § 4
 - Sources given: [1] Databeskyttelsesloven § 13, [2] Forbrugeraftaleloven § 4, [3] Forbrugeraftaleloven § 30, [4] Forbrugeraftaleloven § 8, [5] Forbrugeraftaleloven § 28 a
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. The main rule is right (§ 4). It leaves out the exceptions in stk. 2 (books, newspapers, insurance, rescue services), misreads § 30 (it is about the cost of calling customer service), and cites an unrelated source.
 
 ## bl-03: Hvornår skal jeg fortælle min chef, at jeg er gravid?
 
@@ -95,4 +100,4 @@
 - Correct paragraph(s): Barselsloven § 15
 - Sources given: [1] Ferieloven § 9, [2] Databeskyttelsesloven § 17, [3] Barselsloven § 15 a, [4] Barselsloven § 15, [5] Barselsloven § 6
 - Found: True · Cites correct: True · Abstained: False · Invented: none
-- Human verdict: _(correct / partly / wrong, and why)_
+- Verdict: partly. 3 months' notice of the expected birth is right (§ 15, stk. 1, not stk. 4). The claim that notice can come earlier when health is at risk is not in the source: invented.
