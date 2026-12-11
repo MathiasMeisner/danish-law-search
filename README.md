@@ -23,6 +23,8 @@ docker compose up -d --wait
 python -m lawsearch.check_db     # smoke test: Postgres and pgvector
 python -m lawsearch.fetch        # downloads the laws in data/laws.json
 python -m lawsearch.ingest       # splits them into paragraphs and loads Postgres
+pip install -e ".[embed]"         # local embedding model (PyTorch, CPU)
+python -m lawsearch.embed        # embeds every paragraph (resumable; slow on CPU)
 python -m lawsearch.search "hvor lang opsigelse har en lejer"
 python -m lawsearch.evaluate     # measure retrieval on the fixed question set
 pytest                           # needs the loaded database
@@ -44,8 +46,9 @@ At this size (526 paragraphs) a hand-written BM25 is enough. At millions of docu
 |---|---|---|---|---|
 | BM25 | 0.26 | 0.51 | 0.51 | 0.35 |
 | ts_rank (Postgres built-in) | 0.21 | 0.39 | 0.52 | 0.29 |
+| vector (Qwen3-Embedding-0.6B, local) | 0.38 | 0.69 | 0.80 | 0.51 |
 
-Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". That gap is what semantic search is for. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
+Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". Semantic search closes much of that gap: hit@5 0.61 on the everyday-words questions, against 0.35 for BM25, while staying close on the law's own words (0.93). See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
 
 ## Source
 

@@ -10,6 +10,7 @@ Search and question answering over Danish law from Retsinformation. The point is
 - One chunk per paragraph (§), with its citation (law, §, stk.) stored next to it.
 - Only the version of a law that is in force counts. Store validity dates and filter on them.
 - An answer is one model call over retrieved chunks, not an agent loop. Every claim must cite a chunk.
+- This is a learning project, not a product. Choose the smallest setup that still gives an honest comparison (same corpus and question set for every method). Before a slow or heavy step, offer the cheaper variant first (a subset, a smaller model). Completeness can be added later if it is ever needed.
 - Prefer the simple solution. No new dependency or abstraction without a stated reason.
 
 ## Measurement rules

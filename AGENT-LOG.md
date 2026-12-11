@@ -82,3 +82,21 @@ Format: task · what the agent did and how it was verified · where the human st
 - **What it added, as ideas to test later:** A reranker cannot fix retrieval that missed the right chunk. Hybrid can lose to vectors alone, so it must be measured, not assumed. One embedding over a long text dilutes its meaning, so long paragraphs may be missed more often. Possible experiments after hybrid, all with free local models: HyDE or query rewriting (aimed at the everyday-words gap), a local reranker, filtering by law.
 - **Rejected:** A tool recommendation in the thread that read as self-promotion.
 - **Rule added (human's request):** Look outside before each major step, treat it as ideas to test, and log what was taken and rejected.
+
+## 2026-12-11 · Step 5: semantic search with a free local model
+
+- **Outside look first (new rule):** Danish benchmark results (late 2025) favour multilingual-e5-large-instruct; 2026 retrieval leaderboards favour Qwen3-Embedding. e5 reads about 512 tokens, which would cut off our longest paragraphs (up to 7,136 characters, 39 over 2,000). Chose Qwen3-Embedding-0.6B (Apache 2.0, long context), so no paragraph is cut. e5 stays a candidate for a later comparison.
+- **Agent:** Added a `chunk_embedding` table (one vector per chunk per model, so models can sit side by side), `python -m lawsearch.embed` (resumable, commits per batch) and a `vector` search method (cosine distance, exact scan: no index needed at 526 chunks).
+- **Mistake, caught by checking progress:** The first run batched chunks in id order. A batch is padded to its longest text, so one 7,000-character paragraph made all 16 in its batch expensive: after 10 minutes of full CPU, no new batch had been saved. Fixed by ordering by length. The rest finished in minutes. The run had also been cut off once by a session ending; it resumed where it stopped, as designed.
+- **Human stepped in:** Asked whether all of this was needed for the goal. Rule added to CLAUDE.md: this is a learning project; offer the cheaper variant (subset, smaller model) before a slow step. Long paragraphs were kept here, because four of them are answers in the question set.
+- **Result, same 61 questions:**
+
+  | method | hit@1 | hit@5 | hit@10 | MRR |
+  |---|---|---|---|---|
+  | BM25 | 0.26 | 0.51 | 0.51 | 0.35 |
+  | ts_rank | 0.21 | 0.39 | 0.52 | 0.29 |
+  | vector (Qwen3-Embedding-0.6B) | 0.38 | 0.69 | 0.80 | 0.51 |
+
+  On `paraphrase` questions vector nearly doubles BM25 (hit@5 0.61 vs 0.35). On `wording` questions they are even (BM25 1.00, vector 0.93 at hit@5). The everyday-words gap was the main problem, and meaning-based search closes much of it.
+- **Still missed by vector (12):** several tenancy questions ("smide mig ud", "sige op", "komme ind i min lejlighed") and "tvillinger". BM25 finds some of these. That is the case for hybrid, which is next and will be measured, not assumed.
+- **Noticed:** The model loads in bfloat16, which the library warns can be slow on CPU. Probably part of why embedding was slow. Not changed: vectors are already made, and queries use the same setting.

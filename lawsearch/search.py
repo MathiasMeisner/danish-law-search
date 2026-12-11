@@ -35,11 +35,24 @@ METHODS = {
         WHERE c.tsv @@ q
         ORDER BY score DESC, c.id
         LIMIT %(k)s""",
+    # Semantic search: nearest vectors by cosine distance (<=>), exact scan. Score = cosine similarity.
+    "vector": """
+        SELECT chunk_id, 1 - (embedding <=> %(v)s::vector) AS score
+        FROM chunk_embedding
+        WHERE model = %(model)s
+        ORDER BY embedding <=> %(v)s::vector, chunk_id
+        LIMIT %(k)s""",
 }
 
 
 def search(conn, query: str, method: str = "bm25", k: int = 10) -> list[tuple[int, float]]:
-    return conn.execute(METHODS[method], {"q": clean_query(query), "k": k}).fetchall()
+    params = {"q": clean_query(query), "k": k}
+    if method == "vector":
+        from lawsearch import embed  # loads the model only when vector search is used
+
+        # The model gets the question as asked: question words carry meaning for it.
+        params |= {"v": embed.embed_query(query), "model": embed.MODEL}
+    return conn.execute(METHODS[method], params).fetchall()
 
 
 def main() -> None:
