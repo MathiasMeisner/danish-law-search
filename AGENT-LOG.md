@@ -100,3 +100,20 @@ Format: task · what the agent did and how it was verified · where the human st
   On `paraphrase` questions vector nearly doubles BM25 (hit@5 0.61 vs 0.35). On `wording` questions they are even (BM25 1.00, vector 0.93 at hit@5). The everyday-words gap was the main problem, and meaning-based search closes much of it.
 - **Still missed by vector (12):** several tenancy questions ("smide mig ud", "sige op", "komme ind i min lejlighed") and "tvillinger". BM25 finds some of these. That is the case for hybrid, which is next and will be measured, not assumed.
 - **Noticed:** The model loads in bfloat16, which the library warns can be slow on CPU. Probably part of why embedding was slow. Not changed: vectors are already made, and queries use the same setting.
+
+## 2026-12-11 · Step 6: hybrid search (RRF)
+
+- **Outside look first:** k = 60 is a convention from Cormack et al. (2009), not a value tuned for any one collection. The failure mode practitioners describe: at k = 60 the top ranks are flattened, so one list's strong hit can be pushed down by documents both lists rank in the middle. The r/Rag thread already warned that hybrid can lose to vectors alone.
+- **Agent:** Added a `hybrid` method in SQL: top 50 from BM25 and top 50 from vector, each chunk gets 1 / (60 + rank) per list, summed. Ranks only, never raw scores. Settings fixed before measuring.
+- **Verified:** For one question, recomputed the fusion by hand in Python from the two lists: same top 10 as the SQL.
+- **Result, same 61 questions:**
+
+  | method | hit@1 | hit@5 | hit@10 | MRR |
+  |---|---|---|---|---|
+  | BM25 | 0.26 | 0.51 | 0.51 | 0.35 |
+  | vector | 0.38 | 0.69 | 0.80 | 0.51 |
+  | hybrid (RRF) | 0.36 | 0.59 | 0.77 | 0.47 |
+
+  Hybrid loses to vector alone. It wins back the `wording` questions (hit@5 1.00 vs 0.93) but loses more on `paraphrase` (0.46 vs 0.61).
+- **Why, from one example:** "Må kommunen bruge mit CPR-nummer?" Vector puts the right paragraph at 6. BM25 has it at 50: the law says "personnummer", so BM25's list is mostly noise. RRF trusts both lists equally, so the noise pushes the answer down to 12. Plain RRF helps when both methods are decent. Here BM25 is weak on most questions (everyday words), so it drags vector down.
+- **Not tuned on purpose:** Giving BM25 less weight would likely help, but choosing the weight on these 61 questions and reporting the score on the same 61 would overstate it. Doing it honestly needs a split: tune on one part, report on the other. Current best is vector alone.

@@ -47,8 +47,9 @@ At this size (526 paragraphs) a hand-written BM25 is enough. At millions of docu
 | BM25 | 0.26 | 0.51 | 0.51 | 0.35 |
 | ts_rank (Postgres built-in) | 0.21 | 0.39 | 0.52 | 0.29 |
 | vector (Qwen3-Embedding-0.6B, local) | 0.38 | 0.69 | 0.80 | 0.51 |
+| hybrid (BM25 + vector, RRF k=60) | 0.36 | 0.59 | 0.77 | 0.47 |
 
-Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". Semantic search closes much of that gap: hit@5 0.61 on the everyday-words questions, against 0.35 for BM25, while staying close on the law's own words (0.93). See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
+Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". Semantic search closes much of that gap: hit@5 0.61 on the everyday-words questions, against 0.35 for BM25, while staying close on the law's own words (0.93). Standard hybrid search (Reciprocal Rank Fusion) did worse than vector alone: BM25 is weak on most of these questions, and equal-weight fusion lets its noise push good vector hits down. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
 
 ## Source
 

@@ -42,12 +42,32 @@ METHODS = {
         WHERE model = %(model)s
         ORDER BY embedding <=> %(v)s::vector, chunk_id
         LIMIT %(k)s""",
+    # Hybrid: Reciprocal Rank Fusion of BM25 and vector. Each list gives a chunk 1 / (60 + rank),
+    # and the two are summed. Only ranks are used, never raw scores, because BM25 points and cosine
+    # similarity are on different scales. 60 is the standard constant (Cormack et al., 2009) and
+    # 50 per list is a common depth. Both were fixed before measuring, not tuned on the question set.
+    "hybrid": """
+        WITH b AS (
+            SELECT chunk_id, row_number() OVER (ORDER BY score DESC, chunk_id) AS r
+            FROM bm25_search(%(q)s, 50)
+        ), v AS (
+            SELECT chunk_id, row_number() OVER (ORDER BY embedding <=> %(v)s::vector, chunk_id) AS r
+            FROM chunk_embedding
+            WHERE model = %(model)s
+            ORDER BY embedding <=> %(v)s::vector, chunk_id
+            LIMIT 50
+        )
+        SELECT chunk_id, sum(1.0 / (60 + r))::float8 AS score
+        FROM (SELECT * FROM b UNION ALL SELECT * FROM v) AS both_lists
+        GROUP BY chunk_id
+        ORDER BY score DESC, chunk_id
+        LIMIT %(k)s""",
 }
 
 
 def search(conn, query: str, method: str = "bm25", k: int = 10) -> list[tuple[int, float]]:
     params = {"q": clean_query(query), "k": k}
-    if method == "vector":
+    if method in ("vector", "hybrid"):
         from lawsearch import embed  # loads the model only when vector search is used
 
         # The model gets the question as asked: question words carry meaning for it.
