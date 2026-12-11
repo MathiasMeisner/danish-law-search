@@ -135,3 +135,10 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Result:** 2 correct (one is a correct abstention), 6 partly, 2 wrong. The automatic numbers said "cites a correct paragraph: 8 of 8". Read by a person, 1 of those 8 is fully right.
 - **Errors seen, by kind:** unrelated sources mixed in (4), a claim pinned to the wrong source (2), an "if" turned into a flat answer (1), a claim not in any source (1), the key sentence left out (1), answering instead of abstaining when retrieval missed (1).
 - **Lesson:** Citation checks catch invented sources, not wrong answers. The gap between 8/8 and 1/8 is the main finding of this step.
+
+## 2026-12-11 · Course correction: use what companies use
+
+- **Human stepped in:** Asked why the project uses a small local model that companies rarely use for answering. The agent had recommended local partly for learning value; for the answering model that was the wrong call. Most real systems use a large model through an API.
+- **Decision (human):** The project should show what an AI engineer does, properly and end to end, but it does not need to be perfect, and money should not go to exhaustive measurement. The answering model becomes an API model with a cost estimate and a spending cap. Embeddings and retrieval evals stay free and local.
+- **Cleaned up:** Ollama and the Gemma model removed from the machine on the human's request. The embedding model stays: search needs it. `lawsearch/answer.py` still calls Ollama until it is switched to an API.
+- **Rules updated** in CLAUDE.md accordingly.

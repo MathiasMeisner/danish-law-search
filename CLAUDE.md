@@ -3,7 +3,7 @@
 Rules for AI agents working in this repo. Keep it short. Add a rule when a mistake shows one is needed, and log why in AGENT-LOG.md.
 
 ## What this is
-Search and question answering over Danish law from Retsinformation. The point is measured retrieval: compare keyword search, embeddings and hybrid on a fixed question set, then answer with citations. Portfolio project: must be correct, measured and honest, not feature-rich.
+Search and question answering over Danish law from Retsinformation. The point is measured retrieval: compare keyword search, embeddings and hybrid on a fixed question set, then answer with citations. Portfolio project: must be correct, measured and honest, not feature-rich. It should show what an AI engineer does, end to end and done properly (retrieval, answers, evals, ingestion, tracing and cost, deployment), but it does not need to be a perfect product.
 
 ## Architecture rules
 - Everything lives in PostgreSQL: full-text search with the Danish configuration, and pgvector for embeddings.
@@ -17,7 +17,8 @@ Search and question answering over Danish law from Retsinformation. The point is
 - No claim about search quality without a number from the eval set. Retrieval evals use no model and cost nothing.
 - Keep the question set fixed between runs. Change it only on purpose, and log why.
 - Look outside before each major step (new retrieval method, hybrid, answering): read how others built it and where it failed for them (practitioner threads, docs, papers). Treat what you find as ideas to test, not truths. Log what was taken and what was rejected, and why.
-- Free by default: open local models and free tiers only. A paid service needs the human's explicit yes, a cost estimate first, and a hard spending cap on anything public.
+- Use what companies use. Free where it is realistic (embeddings, Postgres, retrieval evals). The answering model is an API model, as in most real systems: small spend, a cost estimate first, the human's explicit yes, and a hard spending cap. A local model is fine as an extra comparison, not as the main path.
+- Do not spend money on exhaustive measurement. A small, fixed, honest sample is enough for paid runs.
 
 ## Working rules
 - The agent may run git (init, add, commit). Short commit messages, no Co-Authored-By trailer. Push needs a remote the human has set up. Never rewrite history without asking.
