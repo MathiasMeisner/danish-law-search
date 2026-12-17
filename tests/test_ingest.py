@@ -3,18 +3,11 @@
 Never touches the real data. Requires only that the Postgres container is up.
 """
 
-import os
-from pathlib import Path
-
-import psycopg
 import pytest
 
 from lawsearch import embed, ingest
-from lawsearch.db import DEFAULT_URL
 from lawsearch.sources import LawSource
 
-URL = os.environ.get("DATABASE_URL", DEFAULT_URL)
-TEST_URL = URL.rsplit("/", 1)[0] + "/lawsearch_test"
 LAWS = [LawSource("Testloven", "/eli/test/1"), LawSource("Prøveloven", "/eli/test/2")]
 
 
@@ -30,19 +23,11 @@ def xml(paragraphs: dict[str, str], accession: str, status: str = "Valid") -> st
 
 
 @pytest.fixture
-def conn(monkeypatch):
-    with psycopg.connect(URL, autocommit=True) as admin:
-        admin.execute("DROP DATABASE IF EXISTS lawsearch_test WITH (FORCE)")
-        admin.execute("CREATE DATABASE lawsearch_test")
-    c = psycopg.connect(TEST_URL, autocommit=True)
-    for f in sorted(Path("db/init").glob("*.sql")):
-        c.execute(f.read_text(encoding="utf-8"))
+def conn(test_db, monkeypatch):
+    c = test_db
     c.embedded = []  # every text sent to the (fake) model
     monkeypatch.setattr(embed, "embed_documents", lambda texts: c.embedded.extend(texts) or [[1.0, 0.0]] * len(texts))
-    yield c
-    c.close()
-    with psycopg.connect(URL, autocommit=True) as admin:
-        admin.execute("DROP DATABASE IF EXISTS lawsearch_test WITH (FORCE)")
+    return c
 
 
 @pytest.fixture

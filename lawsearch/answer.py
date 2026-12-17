@@ -7,6 +7,7 @@ Needs GEMINI_API_KEY in the environment or in .env (free tier key from Google AI
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -16,12 +17,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from lawsearch import embed, trace
 from lawsearch.db import connect
 from lawsearch.evaluate import load_questions
 from lawsearch.search import search
 
 LLM = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")  # pinned, not "latest", so runs can be compared
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+METHOD = "vector"  # best in the retrieval eval
 SOURCES = 5  # kept from the first run with a local model, so the two runs compare on the model alone
 
 SYSTEM = """Du besvarer spørgsmål om dansk lov. Du må KUN bruge de nummererede kilder, du får.
@@ -34,22 +37,27 @@ Regler:
 
 ABSTAIN = "Det kan jeg ikke svare på ud fra de fundne paragraffer."
 
+# Stored with every trace, so a change in quality can be tied to a change in the instructions.
+PROMPT_VERSION = hashlib.sha256(SYSTEM.encode()).hexdigest()[:8]
+
 # Every 6th question: spread over all seven laws, fixed so runs can be compared.
 EVAL_SLICE = slice(0, None, 6)
 EVAL_COUNT = 10
 
 
-def retrieve(conn, question: str) -> list[tuple[str, str]]:
-    ids = [chunk_id for chunk_id, _ in search(conn, question, "vector", SOURCES)]
+def retrieve(conn, question: str) -> list[tuple[str, str, float]]:
+    """Returns (citation, text, score), best first."""
+    hits = search(conn, question, METHOD, SOURCES)
+    ids = [chunk_id for chunk_id, _ in hits]
     rows = dict(
         (r[0], (r[1], r[2]))
         for r in conn.execute("SELECT id, citation, text FROM chunk WHERE id = ANY(%s)", (ids,)).fetchall()
     )
-    return [rows[i] for i in ids]
+    return [(*rows[chunk_id], score) for chunk_id, score in hits]
 
 
-def build_prompt(question: str, sources: list[tuple[str, str]]) -> str:
-    blocks = [f"[{n}] {citation}\n{text}" for n, (citation, text) in enumerate(sources, 1)]
+def build_prompt(question: str, sources: list[tuple[str, str, float]]) -> str:
+    blocks = [f"[{n}] {citation}\n{text}" for n, (citation, text, _) in enumerate(sources, 1)]
     return "Kilder:\n\n" + "\n\n".join(blocks) + f"\n\nSpørgsmål: {question}"
 
 
@@ -65,8 +73,9 @@ def api_key() -> str:
     sys.exit("GEMINI_API_KEY is not set (environment or .env)")
 
 
-def ask_llm(prompt: str) -> tuple[str, dict]:
-    """Returns the answer and the token usage the API reports."""
+def ask_llm(prompt: str, t: dict) -> str:
+    """Returns the answer. Writes time, retries, tokens and cost to the trace t as they are known,
+    so a call that fails halfway is still described."""
     body = json.dumps(
         {
             "systemInstruction": {"parts": [{"text": SYSTEM}]},
@@ -77,7 +86,10 @@ def ask_llm(prompt: str) -> tuple[str, dict]:
     # The key goes in a header, never in the URL, so it does not end up in logs.
     headers = {"Content-Type": "application/json", "x-goog-api-key": api_key()}
     req = urllib.request.Request(API.format(model=LLM), body, headers)
+    t["retries"] = []
+    start = time.perf_counter()
     for attempt in range(5):
+        attempt_start = time.perf_counter()
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 reply = json.load(resp)
@@ -88,18 +100,24 @@ def ask_llm(prompt: str) -> tuple[str, dict]:
             daily = "per day" in detail or "PerDay" in detail
             if e.code not in (429, 500, 503) or daily or attempt == 4:
                 raise RuntimeError(f"Gemini API {e.code}: {detail[:500]}") from None
+            t["retries"].append(str(e.code))
         except OSError as e:  # timeout or dropped connection: the API never answered
             if attempt == 4:
                 raise RuntimeError(f"Gemini API did not answer: {e}") from None
+            t["retries"].append("timeout" if isinstance(e, TimeoutError) else "connection")
         time.sleep(15 * (attempt + 1))
-    candidate = reply["candidates"][0]
+    t["llm_ms"] = round((time.perf_counter() - attempt_start) * 1000)
+    t["wait_ms"] = round((attempt_start - start) * 1000)
+    usage = reply.get("usageMetadata", {})
+    t["input_tokens"] = usage.get("promptTokenCount", 0)
+    t["output_tokens"] = usage.get("candidatesTokenCount", 0)
+    t["thinking_tokens"] = usage.get("thoughtsTokenCount", 0)  # hidden, but billed as output
+    t["cost_usd"] = trace.cost_usd(LLM, t["input_tokens"], t["output_tokens"] + t["thinking_tokens"])
+
+    candidate = (reply.get("candidates") or [{}])[0]  # no candidates at all when the question is blocked
     if candidate.get("finishReason") != "STOP":  # e.g. MAX_TOKENS or SAFETY: do not grade a cut answer
         raise RuntimeError(f"answer not finished: {candidate.get('finishReason')}")
-    text = "".join(part.get("text", "") for part in candidate["content"]["parts"]).strip()
-    usage = reply.get("usageMetadata", {})
-    # Thinking tokens are hidden but billed as output on paid plans.
-    output = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
-    return text, {"input": usage.get("promptTokenCount", 0), "output": output}
+    return "".join(part.get("text", "") for part in candidate["content"]["parts"]).strip()
 
 
 def cited_numbers(answer: str) -> set[int]:
@@ -112,18 +130,41 @@ def cited_numbers(answer: str) -> set[int]:
     }
 
 
-def answer(conn, question: str) -> dict:
-    sources = retrieve(conn, question)
-    text, tokens = ask_llm(build_prompt(question, sources))
-    numbers = cited_numbers(text)
+def answer(conn, question: str, purpose: str = "ask") -> dict:
+    """Finds sources and asks the model. Every call leaves one trace, also when it fails."""
+    embed.model()  # loaded before the clock starts: it happens once per process, not once per question
+    t = {
+        "purpose": purpose, "question": question, "status": "failed", "method": METHOD,
+        "embed_model": embed.MODEL, "llm": LLM, "prompt_version": PROMPT_VERSION,
+    }  # fmt: skip
+    try:
+        start = time.perf_counter()
+        sources = retrieve(conn, question)
+        t["retrieval_ms"] = round((time.perf_counter() - start) * 1000)
+        t["sources"] = [{"citation": citation, "score": score} for citation, _, score in sources]
+
+        text = ask_llm(build_prompt(question, sources), t)
+        numbers = cited_numbers(text)
+        t |= {
+            "status": "ok",
+            "answer": text,
+            "abstained": text.startswith(ABSTAIN.rstrip(".")),  # the prompt asks for this sentence and nothing else
+            "invented": sorted(n for n in numbers if not 1 <= n <= len(sources)),
+            "cited": [sources[n - 1][0] for n in sorted(numbers) if 1 <= n <= len(sources)],
+        }
+    except BaseException as e:  # also Ctrl+C: the trace is written, then the error continues
+        t["error"] = f"{type(e).__name__}: {e}"
+        raise
+    finally:
+        trace.save(conn, t)
     return {
         "question": question,
         "answer": text,
-        "sources": [citation for citation, _ in sources],
-        "abstained": text.startswith(ABSTAIN.rstrip(".")),  # the prompt asks for this sentence and nothing else
-        "invented": sorted(n for n in numbers if not 1 <= n <= len(sources)),
-        "cited": [sources[n - 1][0] for n in sorted(numbers) if 1 <= n <= len(sources)],
-        "tokens": tokens,
+        "sources": [citation for citation, _, _ in sources],
+        "abstained": t["abstained"],
+        "invented": t["invented"],
+        "cited": t["cited"],
+        "tokens": {"input": t["input_tokens"], "output": t["output_tokens"] + t["thinking_tokens"]},
     }
 
 
@@ -137,7 +178,7 @@ def run_eval(conn) -> None:
     for q in questions:
         if q["id"] in done:
             continue
-        r = answer(conn, q["question"])
+        r = answer(conn, q["question"], "eval")
         relevant = set(q["relevant"])
         r |= {
             "id": q["id"],

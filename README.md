@@ -51,6 +51,12 @@ At this size (526 paragraphs) a hand-written BM25 is enough. At millions of docu
 
 Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". Semantic search closes much of that gap: hit@5 0.61 on the everyday-words questions, against 0.35 for BM25, while staying close on the law's own words (0.93). Standard hybrid search (Reciprocal Rank Fusion) did worse than vector alone: BM25 is weak on most of these questions, and equal-weight fusion lets its noise push good vector hits down. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
 
+## Answers and tracing
+
+`python -m lawsearch.answer "..."` finds five paragraphs and asks Gemini to answer from them only, with citations (needs `GEMINI_API_KEY` in `.env`).
+
+Every question leaves one row in the table `trace`, also when it fails: the sources found and their similarity, time for search and model, retries and why, tokens (hidden thinking tokens separately), cost at list price, and the automatic citation checks. `python -m lawsearch.trace` shows totals and the latest questions, `--show ID` shows everything about one. Set `TRACE_CONTENT=0` to leave out the question and the answer.
+
 ## Keeping the laws up to date
 
 `python -m lawsearch.ingest` can be run again at any time, for example on a schedule. It fetches each law, compares every paragraph with what is stored, and changes only what differs. Unchanged paragraphs keep their embeddings, which are the slow part.

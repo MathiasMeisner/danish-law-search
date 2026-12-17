@@ -159,3 +159,12 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Tested** on a separate throwaway database with a fake model (7 tests). Three safeguards were broken on purpose, and each time a test failed.
 - **Result on the real data:** run against Retsinformation, 526 paragraphs unchanged, 0 embedded, 9 seconds. A checksum of all embeddings is identical before and after. On a copy of the database with one paragraph altered: 1 changed, 1 embedded, 19 seconds including loading the model.
 - **Known limit:** the job does not discover the address of a new consolidated version of a law. It reports the law when the old one is no longer valid.
+
+## 2026-12-17 · Step 10: tracing
+
+- **Why:** When an answer is wrong, slow or expensive, you need to see what happened: was the right paragraph found, what did the model do, what did it cost.
+- **Looked outside first** (OpenTelemetry's conventions for AI calls, search summaries only). Taken: model, tokens, time, thinking tokens counted separately, and that storing the text of questions should be a choice, since users may write personal things. Rejected for now: the OpenTelemetry library and a separate tracing service. One Postgres table is enough for one model call per question. With several steps per question or several services, a standard tool would be the better choice.
+- **Price:** read on Google's own pricing page, not from blogs (one price site had half the real price). It doubles on 1 January 2027, so prices are stored with a start date. An unknown model gives no price instead of a guess.
+- **Tested** with a fake API (7 tests, no quota used): success, retries, failure, cut-off answer, content left out, and that a broken trace table does not cost the user the answer. A real call hit the spent daily quota and was traced as a failure, with the five sources it had found. No successful real call has been traced yet.
+- **First cost figure, 2 answers only:** about $0.009 per answer at list price. Most of it is output, including hidden thinking tokens, not the paragraphs we send.
+- **Free tier:** Google may use the content to improve its products. Fine for test questions, not for real users' questions.
