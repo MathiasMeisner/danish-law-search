@@ -149,3 +149,13 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Agent:** Switched only the model call. Sources, prompt and checks are unchanged, so the comparison with Gemma is about the model. Token use is recorded, including hidden thinking tokens.
 - **What an API does that a local model does not:** overloaded (503), no reply at all (timeout), and a spent daily quota (429; 20 requests per model per day here). The first two runs lost their answers because results were only written at the end. Now each answer is saved as it arrives and a rerun continues, temporary errors are retried, and a spent daily quota stops at once, because retrying cannot help.
 - **Status:** 2 of 10 answers saved. No comparison yet. One interrupted run showed retrieval misses answered with an abstention in both cases, but those answers were not saved, so that is not counted as a result.
+
+## 2026-12-17 · Step 9: ingestion as a job
+
+- **Human:** Agreed to build it while the Gemini quota resets, on one condition: the slow embedding of all 526 paragraphs must not be repeated.
+- **Problem:** The old ingest deleted and re-created every paragraph, and the embeddings were deleted with them. It also never noticed a changed law, because downloaded files were skipped.
+- **Looked outside first (one search, summaries only):** Taken: update only what changed, let deletions reach the embeddings, make reruns harmless. Rejected for now: a stored content hash. The old text is already in the database, so the job compares the text itself. A change of embedding model is covered too, since vectors are stored per model.
+- **Built:** per-paragraph comparison, one transaction per law including its checkpoint, run history, a lock against two jobs at once, and guards against a broken source and against starting a long embedding run by accident.
+- **Tested** on a separate throwaway database with a fake model (7 tests). Three safeguards were broken on purpose, and each time a test failed.
+- **Result on the real data:** run against Retsinformation, 526 paragraphs unchanged, 0 embedded, 9 seconds. A checksum of all embeddings is identical before and after. On a copy of the database with one paragraph altered: 1 changed, 1 embedded, 19 seconds including loading the model.
+- **Known limit:** the job does not discover the address of a new consolidated version of a law. It reports the law when the old one is no longer valid.

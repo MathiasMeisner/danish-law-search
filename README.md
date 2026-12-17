@@ -21,10 +21,10 @@ python -m venv .venv
 pip install -e ".[dev]"
 docker compose up -d --wait
 python -m lawsearch.check_db     # smoke test: Postgres and pgvector
-python -m lawsearch.fetch        # downloads the laws in data/laws.json
-python -m lawsearch.ingest       # splits them into paragraphs and loads Postgres
 pip install -e ".[embed]"         # local embedding model (PyTorch, CPU)
-python -m lawsearch.embed        # embeds every paragraph (resumable; slow on CPU)
+python -m lawsearch.ingest       # fetches the laws in data/laws.json and loads Postgres
+                                 # (first time: exits 1 and asks for the next line)
+python -m lawsearch.embed        # first time only: embeds every paragraph (resumable; slow on CPU)
 python -m lawsearch.search "hvor lang opsigelse har en lejer"
 python -m lawsearch.evaluate     # measure retrieval on the fixed question set
 pytest                           # needs the loaded database
@@ -50,6 +50,17 @@ At this size (526 paragraphs) a hand-written BM25 is enough. At millions of docu
 | hybrid (BM25 + vector, RRF k=60) | 0.36 | 0.59 | 0.77 | 0.47 |
 
 Pure question words ("hvornår", "hvordan") are removed from the query first. BM25 wins when the question uses the law's own words (hit@5 1.00 vs 0.67 on those 15 questions). Both fail when it does not (hit@5 0.35 and 0.30 on 46 questions): "sige op" never matches "opsigelse". Semantic search closes much of that gap: hit@5 0.61 on the everyday-words questions, against 0.35 for BM25, while staying close on the law's own words (0.93). Standard hybrid search (Reciprocal Rank Fusion) did worse than vector alone: BM25 is weak on most of these questions, and equal-weight fusion lets its noise push good vector hits down. See [AGENT-LOG.md](AGENT-LOG.md) for the analysis.
+
+## Keeping the laws up to date
+
+`python -m lawsearch.ingest` can be run again at any time, for example on a schedule. It fetches each law, compares every paragraph with what is stored, and changes only what differs. Unchanged paragraphs keep their embeddings, which are the slow part.
+
+- **Resumable:** each law is saved in one transaction together with its checkpoint. A stopped or partly failed run continues with the laws that are missing.
+- **No stale vectors:** when a paragraph's text changes, its old embedding is deleted in the same transaction.
+- **Guards:** a law that would lose more than 20% of its paragraphs is not applied, a law no longer in force is reported, and more than 50 new embeddings needs a deliberate start.
+- **History:** `--history` shows what each run changed and what failed.
+
+Known limit: a new consolidated version of a law gets a new address at Retsinformation. The job does not find that address; it reports the law once the old version is no longer marked valid, and `data/laws.json` is then updated by hand.
 
 ## Source
 
