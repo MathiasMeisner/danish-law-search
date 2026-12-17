@@ -1,15 +1,18 @@
-"""Answer a question from the retrieved paragraphs, with citations. One model call, local model.
+"""Answer a question from the retrieved paragraphs, with citations. One model call to the Gemini API.
 
     python -m lawsearch.answer "Hvor stort et depositum må udlejer kræve?"
-    python -m lawsearch.answer --eval      # 10 fixed questions from the set, writes eval/answers.md
+    python -m lawsearch.answer --eval      # 10 fixed questions from the set, writes eval/answers-<model>.md
 
-Needs Ollama running locally with the model pulled (ollama pull gemma3:4b).
+Needs GEMINI_API_KEY in the environment or in .env (free tier key from Google AI Studio).
 """
 
 import argparse
 import json
+import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -17,11 +20,9 @@ from lawsearch.db import connect
 from lawsearch.evaluate import load_questions
 from lawsearch.search import search
 
-LLM = "gemma3:4b"
-OLLAMA = "http://localhost:11434/api/chat"
-# Few, short sources: small models cite worse as the context grows.
-SOURCES = 5
-CONTEXT = 16384  # tokens; five of our longest paragraphs fit
+LLM = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")  # pinned, not "latest", so runs can be compared
+API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+SOURCES = 5  # kept from the first run with a local model, so the two runs compare on the model alone
 
 SYSTEM = """Du besvarer spørgsmål om dansk lov. Du må KUN bruge de nummererede kilder, du får.
 
@@ -52,24 +53,53 @@ def build_prompt(question: str, sources: list[tuple[str, str]]) -> str:
     return "Kilder:\n\n" + "\n\n".join(blocks) + f"\n\nSpørgsmål: {question}"
 
 
-def ask_llm(prompt: str) -> str:
+def api_key() -> str:
+    if key := os.environ.get("GEMINI_API_KEY"):
+        return key
+    env = Path(".env")
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            name, _, value = line.partition("=")
+            if name.strip() == "GEMINI_API_KEY" and value.strip():
+                return value.strip()
+    sys.exit("GEMINI_API_KEY is not set (environment or .env)")
+
+
+def ask_llm(prompt: str) -> tuple[str, dict]:
+    """Returns the answer and the token usage the API reports."""
     body = json.dumps(
         {
-            "model": LLM,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
-            "stream": False,
-            # temperature 0: same input, same answer, so runs can be compared.
-            # num_ctx: Ollama's default window is 4096 tokens and longer prompts are cut silently.
-            "options": {"temperature": 0, "num_ctx": CONTEXT},
+            "systemInstruction": {"parts": [{"text": SYSTEM}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0},
         }
     ).encode()
-    req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as resp:
-        reply = json.load(resp)
-    # Fail loudly instead of answering from a cut-off prompt.
-    if reply.get("prompt_eval_count", 0) >= CONTEXT:
-        raise RuntimeError(f"prompt filled the whole context ({reply['prompt_eval_count']} tokens): raise CONTEXT")
-    return reply["message"]["content"].strip()
+    # The key goes in a header, never in the URL, so it does not end up in logs.
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key()}
+    req = urllib.request.Request(API.format(model=LLM), body, headers)
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                reply = json.load(resp)
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")
+            # Rate limited or overloaded: wait and retry. A spent daily quota will not recover, so stop.
+            daily = "per day" in detail or "PerDay" in detail
+            if e.code not in (429, 500, 503) or daily or attempt == 4:
+                raise RuntimeError(f"Gemini API {e.code}: {detail[:500]}") from None
+        except OSError as e:  # timeout or dropped connection: the API never answered
+            if attempt == 4:
+                raise RuntimeError(f"Gemini API did not answer: {e}") from None
+        time.sleep(15 * (attempt + 1))
+    candidate = reply["candidates"][0]
+    if candidate.get("finishReason") != "STOP":  # e.g. MAX_TOKENS or SAFETY: do not grade a cut answer
+        raise RuntimeError(f"answer not finished: {candidate.get('finishReason')}")
+    text = "".join(part.get("text", "") for part in candidate["content"]["parts"]).strip()
+    usage = reply.get("usageMetadata", {})
+    # Thinking tokens are hidden but billed as output on paid plans.
+    output = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
+    return text, {"input": usage.get("promptTokenCount", 0), "output": output}
 
 
 def cited_numbers(answer: str) -> set[int]:
@@ -84,7 +114,7 @@ def cited_numbers(answer: str) -> set[int]:
 
 def answer(conn, question: str) -> dict:
     sources = retrieve(conn, question)
-    text = ask_llm(build_prompt(question, sources))
+    text, tokens = ask_llm(build_prompt(question, sources))
     numbers = cited_numbers(text)
     return {
         "question": question,
@@ -93,13 +123,20 @@ def answer(conn, question: str) -> dict:
         "abstained": text.startswith(ABSTAIN.rstrip(".")),  # the prompt asks for this sentence and nothing else
         "invented": sorted(n for n in numbers if not 1 <= n <= len(sources)),
         "cited": [sources[n - 1][0] for n in sorted(numbers) if 1 <= n <= len(sources)],
+        "tokens": tokens,
     }
 
 
 def run_eval(conn) -> None:
     questions = load_questions()[EVAL_SLICE][:EVAL_COUNT]
-    results = []
+    slug = re.sub(r"[^a-z0-9.]+", "-", LLM.lower())
+    # Each answer is saved as it arrives: an API can fail halfway, and a rerun continues from there.
+    partial = Path(f"eval/partial-{slug}.jsonl")
+    results = [json.loads(line) for line in partial.read_text(encoding="utf-8").splitlines()] if partial.exists() else []
+    done = {r["id"] for r in results}
     for q in questions:
+        if q["id"] in done:
+            continue
         r = answer(conn, q["question"])
         relevant = set(q["relevant"])
         r |= {
@@ -109,6 +146,8 @@ def run_eval(conn) -> None:
             "cites_correct": bool(relevant & set(r["cited"])),  # level 2: did the answer cite it
         }
         results.append(r)
+        with partial.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"{r['id']}: found={r['found']} cites_correct={r['cites_correct']} "
               f"abstained={r['abstained']} invented={r['invented']}", flush=True)
 
@@ -121,6 +160,7 @@ def run_eval(conn) -> None:
         f"answers with no citation and no abstention: {sum(not r['cited'] and not r['abstained'] for r in results)}/{n}",
         f"abstained: {sum(r['abstained'] for r in results)}/{n} (of which retrieval had missed: {sum(r['abstained'] and not r['found'] for r in results)})",
         f"invented source numbers: {sum(bool(r['invented']) for r in results)}/{n}",
+        f"tokens: {sum(r['tokens']['input'] for r in results)} in, {sum(r['tokens']['output'] for r in results)} out",
     ]
     print("\n" + "\n".join(summary))
 
@@ -137,8 +177,10 @@ def run_eval(conn) -> None:
             "- Human verdict: _(correct / partly / wrong, and why)_",
             "",
         ]
-    Path("eval/answers.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print("\nwrote eval/answers.md")
+    out = Path(f"eval/answers-{slug}.md")  # one file per model, so runs sit side by side
+    out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    partial.unlink()
+    print(f"\nwrote {out}")
 
 
 def main() -> None:

@@ -142,3 +142,10 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Decision (human):** The project should show what an AI engineer does, properly and end to end, but it does not need to be perfect, and money should not go to exhaustive measurement. The answering model becomes an API model with a cost estimate and a spending cap. Embeddings and retrieval evals stay free and local.
 - **Cleaned up:** Ollama and the Gemma model removed from the machine on the human's request. The embedding model stays: search needs it. `lawsearch/answer.py` still calls Ollama until it is switched to an API.
 - **Rules updated** in CLAUDE.md accordingly.
+
+## 2026-12-17 · Step 8: answers through the Gemini API (in progress)
+
+- **Human:** Chose Gemini's free tier and created a key in its own project without billing. The existing project had billing on, and the tier follows the project, not the key.
+- **Agent:** Switched only the model call. Sources, prompt and checks are unchanged, so the comparison with Gemma is about the model. Token use is recorded, including hidden thinking tokens.
+- **What an API does that a local model does not:** overloaded (503), no reply at all (timeout), and a spent daily quota (429; 20 requests per model per day here). The first two runs lost their answers because results were only written at the end. Now each answer is saved as it arrives and a rerun continues, temporary errors are retried, and a spent daily quota stops at once, because retrying cannot help.
+- **Status:** 2 of 10 answers saved. No comparison yet. One interrupted run showed retrieval misses answered with an abstention in both cases, but those answers were not saved, so that is not counted as a result.
