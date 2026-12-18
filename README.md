@@ -84,10 +84,7 @@ Each safeguard has a test, and each test was seen failing with the safeguard rem
 ```
 python -m pip install -e ".[api]"
 uvicorn lawsearch.api:app                 # needs API_TOKEN and GEMINI_API_KEY in the environment
-docker compose --profile api up --build   # or in Docker, on 127.0.0.1:8000
 ```
-
-The container runs as a non-root user with a read-only file system, and mounts the embedding model read-only from the host's Hugging Face cache.
 
 ## Keeping the laws up to date
 
