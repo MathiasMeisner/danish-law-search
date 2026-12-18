@@ -20,6 +20,7 @@ from lawsearch.db import connect
 # Source: https://ai.google.dev/gemini-api/docs/pricing, read 2026-12-17.
 PRICES = {
     "gemini-3.8-flash": [(date(2026, 1, 1), 0.75, 3.75), (date(2027, 1, 1), 1.50, 7.50)],
+    "gemini-3.6-flash": [(date(2026, 1, 1), 0.75, 3.75), (date(2027, 1, 1), 1.50, 7.50)],
 }
 
 COLUMNS = (

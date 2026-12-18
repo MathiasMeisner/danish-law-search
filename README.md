@@ -55,6 +55,15 @@ Pure question words ("hvornår", "hvordan") are removed from the query first. BM
 
 `python -m lawsearch.answer "..."` finds five paragraphs and asks Gemini to answer from them only, with citations (needs `GEMINI_API_KEY` in `.env`).
 
+Faithfulness on 10 fixed questions, read against the source text ([eval/](eval/)). Same sources and prompt for both models:
+
+| model | correct | partly | wrong | fully right when retrieval found the paragraph |
+|---|---|---|---|---|
+| Gemma 3 4B (local) | 2 | 6 | 2 | 1 of 8 |
+| Gemini 3.6 Flash (API) | 9 | 1 | 0 | 7 of 8 |
+
+Both abstained correctly where retrieval missed, except Gemma once. The automatic citation check scored both models 8 of 8, so it could not tell them apart; reading the answers could.
+
 Every question leaves one row in the table `trace`, also when it fails: the sources found and their similarity, time for search and model, retries and why, tokens (hidden thinking tokens separately), cost at list price, and the automatic citation checks. `python -m lawsearch.trace` shows totals and the latest questions, `--show ID` shows everything about one. Set `TRACE_CONTENT=0` to leave out the question and the answer.
 
 ## Keeping the laws up to date

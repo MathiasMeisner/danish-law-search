@@ -168,3 +168,13 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Tested** with a fake API (7 tests, no quota used): success, retries, failure, cut-off answer, content left out, and that a broken trace table does not cost the user the answer. A real call hit the spent daily quota and was traced as a failure, with the five sources it had found. No successful real call has been traced yet.
 - **First cost figure, 2 answers only:** about $0.009 per answer at list price. Most of it is output, including hidden thinking tokens, not the paragraphs we send.
 - **Free tier:** Google may use the content to improve its products. Fine for test questions, not for real users' questions.
+
+## 2026-12-18 · Step 8, finished: Gemini against Gemma
+
+- **Model:** Gemini 3.8 Flash was overloaded (503) all morning on the free tier. 3.6 Flash answered, so all 10 questions ran on 3.6, to keep one model across the set. The 2 earlier 3.8 answers are not counted. Same price on the paid tier.
+- **Result, read against the source text with the same four questions:** 9 correct (2 of them correct abstentions where retrieval missed), 1 partly, 0 wrong. Gemma: 2 correct, 6 partly, 2 wrong. When retrieval found the paragraph: 7 of 8 fully right, against 1 of 8.
+- **Errors left:** an answer that names the main rule but not its exceptions, one that leaves out an alternative condition, and one Swedish word in a Danish answer.
+- **What the automatic checks said:** 8/8 cite a correct paragraph, 0 invented, for both models. They could not tell a weak model from a strong one; reading could.
+- **Lesson:** With the same retrieval and prompt, the model decided most of the answer quality. Retrieval is now the weaker link: both misses are retrieval misses.
+- **Trace, first real figures (10 questions):** median 16.6 s per answer; the slowest waited 205 s on retries of an overloaded API. 6,553 of 7,466 output tokens were hidden thinking. $0.041 in total at list price, about 4 cents for 10 answers.
+- **Caveat:** 10 questions and one reviewer. Enough to see a large difference, not a small one.
