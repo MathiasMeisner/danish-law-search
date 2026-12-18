@@ -19,5 +19,27 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    # Started only on request: docker compose --profile api up --build
+    profiles: ["api"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lawsearch}:${POSTGRES_PASSWORD:-dev-only-password}@postgres:5432/${POSTGRES_DB:-lawsearch}
+      # Secrets come from .env and are required: compose stops if one is missing.
+      API_TOKEN: ${API_TOKEN:?set API_TOKEN in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY in .env}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-1.00}
+      TRACE_CONTENT: ${TRACE_CONTENT:-1}
+    ports:
+      - "127.0.0.1:8000:8000"  # loopback only: not hosted
+    volumes:
+      - ${HF_CACHE:-~/.cache/huggingface}:/models:ro
+    read_only: true
+    tmpfs: [/tmp, /home/app]
+
 volumes:
   pgdata:

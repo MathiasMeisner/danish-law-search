@@ -40,8 +40,8 @@ def cost_usd(llm: str, input_tokens: int, output_tokens: int, on: date | None = 
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
 
 
-def save(conn, t: dict) -> None:
-    """Stores one trace. A problem here must never cost the user their answer, so it only warns."""
+def save(conn, t: dict) -> int | None:
+    """Stores one trace and returns its id. A problem here must never cost the user their answer, so it only warns."""
     row = dict(t)
     if os.environ.get("TRACE_CONTENT", "1") == "0":
         row["question"] = row["answer"] = None
@@ -50,13 +50,20 @@ def save(conn, t: dict) -> None:
     names = [c for c in COLUMNS if row.get(c) is not None]
     try:
         conn.rollback()  # if the search itself failed, the transaction is broken and must be closed first
-        conn.execute(
-            f"INSERT INTO trace ({', '.join(names)}) VALUES ({', '.join(['%s'] * len(names))})",
+        (trace_id,) = conn.execute(
+            f"INSERT INTO trace ({', '.join(names)}) VALUES ({', '.join(['%s'] * len(names))}) RETURNING id",
             [row[c] for c in names],
-        )
+        ).fetchone()
         conn.commit()
+        return trace_id
     except psycopg.Error as e:
         print(f"warning: trace not saved: {e}", file=sys.stderr)
+        return None
+
+
+def spent_today(conn) -> float:
+    """List-price cost of today's calls (UTC), failed ones included: they are billed too."""
+    return float(conn.execute("SELECT coalesce(sum(cost_usd), 0) FROM trace WHERE at >= date_trunc('day', now())").fetchone()[0])
 
 
 def report(conn) -> None:

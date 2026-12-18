@@ -178,3 +178,11 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Lesson:** With the same retrieval and prompt, the model decided most of the answer quality. Retrieval is now the weaker link: both misses are retrieval misses.
 - **Trace, first real figures (10 questions):** median 16.6 s per answer; the slowest waited 205 s on retries of an overloaded API. 6,553 of 7,466 output tokens were hidden thinking. $0.041 in total at list price, about 4 cents for 10 answers.
 - **Caveat:** 10 questions and one reviewer. Enough to see a large difference, not a small one.
+
+## 2026-12-18 · Step 11: API with safeguards, not hosted
+
+- **Human stepped in:** The agent proposed hosting a public version. The human asked why, given the goal: to show what an AI engineer does, not to run a product. Agreed: show that it is ready to run and how it is protected, without hosting.
+- **Looked outside first** (search summaries on "denial of wallet", OWASP LLM10 unbounded consumption). Taken: a request limit does not bound the bill, so a dollar budget is needed on top; limit input and output size; never leave the endpoint itself open. Rejected for now: Redis and an API gateway, more than one process needs.
+- **Built:** FastAPI endpoint with a token, length limits, per-client rate limit, a daily dollar budget read from the trace table and checked against the worst-case cost before each call, refusal of models without a known price, and errors that return a trace id instead of details. Dockerfile (CPU PyTorch, non-root, read-only file system, model mounted read-only) and an opt-in compose service on loopback only.
+- **Tested:** 12 API tests with a fake model. Four safeguards were removed on purpose (budget, token, rate limit, error details), and each time a test failed. Run for real locally: missing and wrong token gave 401, a real question gave a correct answer (Lejeloven § 59, at most 3 months' rent) in 71 s at $0.003.
+- **Not done:** the Docker image has not been built (about 1 GB to download).

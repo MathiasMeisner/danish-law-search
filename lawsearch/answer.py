@@ -25,6 +25,7 @@ from lawsearch.search import search
 LLM = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")  # pinned, not "latest", so runs can be compared
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 METHOD = "vector"  # best in the retrieval eval
+MAX_OUTPUT_TOKENS = 4096  # thinking included: bounds what one answer can cost
 SOURCES = 5  # kept from the first run with a local model, so the two runs compare on the model alone
 
 SYSTEM = """Du besvarer spørgsmål om dansk lov. Du må KUN bruge de nummererede kilder, du får.
@@ -80,7 +81,7 @@ def ask_llm(prompt: str, t: dict) -> str:
         {
             "systemInstruction": {"parts": [{"text": SYSTEM}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0},
+            "generationConfig": {"temperature": 0, "maxOutputTokens": MAX_OUTPUT_TOKENS},
         }
     ).encode()
     # The key goes in a header, never in the URL, so it does not end up in logs.
@@ -154,10 +155,11 @@ def answer(conn, question: str, purpose: str = "ask") -> dict:
         }
     except BaseException as e:  # also Ctrl+C: the trace is written, then the error continues
         t["error"] = f"{type(e).__name__}: {e}"
+        e.trace_id = trace.save(conn, t)  # so the caller can point to it without showing the details
         raise
-    finally:
-        trace.save(conn, t)
+    trace_id = trace.save(conn, t)
     return {
+        "trace_id": trace_id,
         "question": question,
         "answer": text,
         "sources": [citation for citation, _, _ in sources],

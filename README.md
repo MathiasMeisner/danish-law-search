@@ -66,6 +66,29 @@ Both abstained correctly where retrieval missed, except Gemma once. The automati
 
 Every question leaves one row in the table `trace`, also when it fails: the sources found and their similarity, time for search and model, retries and why, tokens (hidden thinking tokens separately), cost at list price, and the automatic citation checks. `python -m lawsearch.trace` shows totals and the latest questions, `--show ID` shows everything about one. Set `TRACE_CONTENT=0` to leave out the question and the answer.
 
+## API and safeguards
+
+`lawsearch/api.py` serves `POST /ask` (FastAPI). It is not hosted anywhere; it shows what an LLM endpoint needs before it is exposed:
+
+| risk | safeguard |
+|---|---|
+| anyone can call it | a client token is required; without `API_TOKEN` the server will not start |
+| one request costs a lot | question at most 500 characters, answer at most 4,096 tokens, so one call has a known worst-case cost |
+| many requests | rate limit per client (5 a minute, 100 a day) |
+| the bill grows anyway | daily budget in dollars, checked against the trace table *before* the model is called, using the worst case |
+| a model with unknown price | refused at start, since its cost cannot be checked |
+| errors leak internals | the client gets a trace id; details stay in the trace |
+
+Each safeguard has a test, and each test was seen failing with the safeguard removed. Known limits: the rate limit lives in memory (one process); concurrent requests can exceed the budget by at most one worst-case call each.
+
+```
+python -m pip install -e ".[api]"
+uvicorn lawsearch.api:app                 # needs API_TOKEN and GEMINI_API_KEY in the environment
+docker compose --profile api up --build   # or in Docker, on 127.0.0.1:8000
+```
+
+The container runs as a non-root user with a read-only file system, and mounts the embedding model read-only from the host's Hugging Face cache.
+
 ## Keeping the laws up to date
 
 `python -m lawsearch.ingest` can be run again at any time, for example on a schedule. It fetches each law, compares every paragraph with what is stored, and changes only what differs. Unchanged paragraphs keep their embeddings, which are the slow part.

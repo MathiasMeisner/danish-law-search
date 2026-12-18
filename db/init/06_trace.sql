@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS trace (
   id              bigserial PRIMARY KEY,
   at              timestamptz NOT NULL DEFAULT now(),
-  purpose         text NOT NULL,          -- 'ask' or 'eval'
+  purpose         text NOT NULL,          -- 'ask', 'eval' or 'api'
   question        text,                   -- NULL when content is not stored (TRACE_CONTENT=0)
   answer          text,
   status          text NOT NULL CHECK (status IN ('ok', 'failed')),
