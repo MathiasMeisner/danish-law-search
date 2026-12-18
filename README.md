@@ -8,7 +8,7 @@ Search and question answering over Danish law (Retsinformation), built to measur
 
 on a fixed set of questions, with answers that cite the paragraph they come from.
 
-**Status:** work in progress. Results will be added here as they are measured.
+Two short write-ups: [Where the answer comes from](docs/how-it-is-built.md) (how it is built and what is guarded) and [A check that could not tell a weak model from a strong one](docs/what-measuring-showed.md) (what measuring found).
 
 ## Run locally
 
