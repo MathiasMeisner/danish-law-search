@@ -97,6 +97,19 @@ uvicorn lawsearch.api:app                 # needs API_TOKEN and GEMINI_API_KEY i
 
 Known limit: a new consolidated version of a law gets a new address at Retsinformation. The job does not find that address; it reports the law once the old version is no longer marked valid, and `data/laws.json` is then updated by hand.
 
+## How this was built
+
+Built with an AI coding agent (Claude Code). The agent wrote the code, tests and measurements. A human decided what to build, what was good enough, and when the agent was heading the wrong way. [AGENT-LOG.md](AGENT-LOG.md) records each step: what the agent did, how it was checked, where it was wrong, and where the human stepped in. [CLAUDE.md](CLAUDE.md) holds the rules the agent works by. Most were added after a step showed they were needed.
+
+Some of the places where the human changed the course:
+
+- The agent started embedding all 526 paragraphs at once, which took a long time on a CPU. The human asked whether all of it was needed to answer the question at hand. The rule since: try the cheapest version that still answers the question first.
+- The agent asked the human to judge whether answers were legally correct. The human pointed out that this needs legal training. The check became one anyone can do: does the answer say what its source says.
+- The agent had chosen a small local model to write the answers, partly for what it would teach. The human asked why a project meant to show real practice used a model companies rarely use for this. The agent's recommendation was wrong, and the answers moved to an API model. That change is what the second write-up is about.
+- The agent proposed hosting a public version. The human asked what that would add, given that the aim is to show the work, not to run a service. The result was the safeguards, built and tested, without the hosting.
+
+The agent also made mistakes the measurements caught: a citation parser that missed a format and counted correct citations as wrong, and an evaluation that lost its answers because it only saved them at the end.
+
 ## Source
 
 Legal texts are fetched from [Retsinformation](https://www.retsinformation.dk) as XML. They are not stored in this repository.
