@@ -186,3 +186,13 @@ Format: task · what the agent did and how it was verified · where the human st
 - **Built:** FastAPI endpoint with a token, length limits, per-client rate limit, a daily dollar budget read from the trace table and checked against the worst-case cost before each call, refusal of models without a known price, and errors that return a trace id instead of details. Dockerfile (CPU PyTorch, non-root, read-only file system, model mounted read-only) and an opt-in compose service on loopback only.
 - **Tested:** 12 API tests with a fake model. Four safeguards were removed on purpose (budget, token, rate limit, error details), and each time a test failed. Run for real locally: missing and wrong token gave 401, a real question gave a correct answer (Lejeloven § 59, at most 3 months' rent) in 71 s at $0.003.
 - **Not done:** the Docker image has not been built (about 1 GB to download).
+
+## 2026-12-22 · MCP server for agents
+
+- **Goal:** A separate project, an agent that drafts decisions on requests for access to documents, needs to look up the law.
+- **Agent:** `POST /ask` did not fit: it returns a finished answer from a model, and the agent must judge and cite the law text itself. Proposed two tools over MCP instead of a new endpoint. **Human:** agreed.
+- **Built:** `search_law` and `get_paragraph`. Its own token, not the API's, because the API can spend money.
+- **Verified:** 27 new tests, 60 in total. Eleven protections and rules removed one at a time: ten turned a test red. The eleventh changed nothing, because that part of the pattern for reading "§ 15 b" was never needed. It was removed. Also run over real HTTP with the real embedding model, and with a forced internal error: the client is told that the tool failed, not why.
+- **Measured before relying on it:** 14 questions, written first. Vector search in all laws found the right paragraph in the top 5 for 64%, and for 86% when it searched only the right law. The tool description now asks the agent to name the law.
+- **Left as it is:** the two misses. Rewriting the questions until they hit would only have made the number look better. The gap is real: people say "CPR-nummer", and the law says "private forhold". The agent has to handle that, and its own evals will show whether it does.
+- **Not done:** a container for the MCP server. It comes when the three projects are put together.

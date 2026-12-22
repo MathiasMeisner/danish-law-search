@@ -9,11 +9,13 @@ dependencies = [
 
 [project.optional-dependencies]
 # bm25s is only the independent reference that tests check our BM25 against.
-dev = ["pytest>=8", "bm25s>=0.2", "httpx>=0.27"]
+dev = ["pytest>=8", "bm25s>=0.2", "httpx>=0.27", "mcp>=2.4,<3"]
 # Local embedding model for semantic search. Pulls in PyTorch (CPU).
 embed = ["sentence-transformers>=3.0"]
 # HTTP API (lawsearch.api).
 api = ["fastapi>=0.115", "uvicorn>=0.30"]
+# MCP server (lawsearch.mcp_server).
+mcp = ["mcp>=2.4,<3", "uvicorn>=0.30"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

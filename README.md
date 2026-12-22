@@ -86,6 +86,33 @@ python -m pip install -e ".[api]"
 uvicorn lawsearch.api:app                 # needs API_TOKEN and GEMINI_API_KEY in the environment
 ```
 
+## MCP server for agents
+
+`/ask` returns a finished answer. An agent that has to decide something itself needs the text of the law, so `lawsearch/mcp_server.py` offers the search as two tools ([MCP](https://modelcontextprotocol.io)). No language model is called.
+
+| tool | gives |
+|---|---|
+| `search_law(query, law?, limit?)` | the best paragraphs by vector search, in one law or all |
+| `get_paragraph(law, paragraph)` | the exact text of one §, with the version of the law and a link. A reference it cannot read for certain ("§§ 28 og 29") is refused, not guessed |
+
+Over HTTP a client token is required (`MCP_TOKEN`), unknown host names are refused, and the database connection is read-only. Each safeguard has a test, and each test was seen failing with the safeguard removed.
+
+**Measured on 14 questions** an agent could ask when it handles a request for access to documents ([eval/access-questions.jsonl](eval/access-questions.jsonl), written before measuring), vector search:
+
+| searching | hit@1 | hit@5 |
+|---|---|---|
+| all seven laws | 0.21 | 0.64 |
+| only the right law | 0.43 | 0.86 |
+
+So the tool tells the agent to name the law when it knows which one applies. Two questions still miss: "CPR-nummer" (the law says "private forhold" and never mentions CPR numbers) and a neighbour's private matters. With 14 questions, one question moves the result by 0.07, so BM25 and hybrid (0.79 and 0.86 in the right law) cannot be told apart from vector here.
+
+```
+python -m pip install -e ".[embed,mcp]"
+python -m lawsearch.mcp_server            # stdio
+python -m lawsearch.mcp_server --http     # http://127.0.0.1:8001/mcp
+python -m lawsearch.evaluate --questions eval/access-questions.jsonl --one-law
+```
+
 ## Keeping the laws up to date
 
 `python -m lawsearch.ingest` can be run again at any time, for example on a schedule. It fetches each law, compares every paragraph with what is stored, and changes only what differs. Unchanged paragraphs keep their embeddings, which are the slow part.

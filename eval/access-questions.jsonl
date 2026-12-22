@@ -1,0 +1,14 @@
+{"id": "acc-01", "question": "ret til aktindsigt for enhver i en myndigheds dokumenter", "relevant": ["Offentlighedsloven § 7"], "kind": "agent"}
+{"id": "acc-02", "question": "helbredsoplysninger om en privatperson i et dokument", "relevant": ["Offentlighedsloven § 30"], "kind": "agent"}
+{"id": "acc-03", "question": "CPR-nummer i et dokument, der søges aktindsigt i", "relevant": ["Offentlighedsloven § 30"], "kind": "agent"}
+{"id": "acc-04", "question": "intern mail mellem to medarbejdere i kommunen", "relevant": ["Offentlighedsloven § 23"], "kind": "agent"}
+{"id": "acc-05", "question": "internt notat, som er sendt til en udenforstående", "relevant": ["Offentlighedsloven § 23"], "kind": "agent"}
+{"id": "acc-06", "question": "faktiske oplysninger i et internt dokument skal udleveres", "relevant": ["Offentlighedsloven § 28"], "kind": "agent"}
+{"id": "acc-07", "question": "kun en del af dokumentet kan undtages, resten skal udleveres", "relevant": ["Offentlighedsloven § 34"], "kind": "agent"}
+{"id": "acc-08", "question": "aktindsigt i en personalesag om en offentligt ansat", "relevant": ["Offentlighedsloven § 21"], "kind": "agent"}
+{"id": "acc-09", "question": "advarsel til en offentligt ansat", "relevant": ["Offentlighedsloven § 21"], "kind": "agent"}
+{"id": "acc-10", "question": "foreningens budget og økonomiske oplysninger", "relevant": ["Offentlighedsloven § 30"], "kind": "agent"}
+{"id": "acc-11", "question": "en parts ret til at se dokumenterne i sin egen sag", "relevant": ["Forvaltningsloven § 9"], "kind": "agent"}
+{"id": "acc-12", "question": "interne arbejdsdokumenter, når det er en part, der beder om aktindsigt", "relevant": ["Forvaltningsloven § 12"], "kind": "agent"}
+{"id": "acc-13", "question": "faktiske oplysninger i interne dokumenter, når en part beder om aktindsigt", "relevant": ["Forvaltningsloven § 14 a"], "kind": "agent"}
+{"id": "acc-14", "question": "hensyn til en nabos private forhold, når en part beder om aktindsigt", "relevant": ["Forvaltningsloven § 15 b"], "kind": "agent"}

@@ -2,6 +2,7 @@
 
     python -m lawsearch.evaluate              # all methods
     python -m lawsearch.evaluate --misses     # also list questions where the method found nothing relevant in top 10
+    python -m lawsearch.evaluate --questions eval/access-questions.jsonl --one-law
 
 Metrics, per method:
     hit@k  share of questions with at least one correct paragraph in the top k results
@@ -21,8 +22,8 @@ DEPTH = 10
 KS = (1, 5, 10)
 
 
-def load_questions() -> list[dict]:
-    return [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line.strip()]
+def load_questions(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def first_hit_rank(ranked: list[str], relevant: set[str]) -> int | None:
@@ -46,10 +47,12 @@ def fmt(row: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--misses", action="store_true")
+    parser.add_argument("--questions", type=Path, default=QUESTIONS)
+    parser.add_argument("--one-law", action="store_true", help="search only the law the answer is in, as an agent can")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
-    questions = load_questions()
+    questions = load_questions(args.questions)
     with connect() as conn:
         citation_of = dict(conn.execute("SELECT id, citation FROM chunk").fetchall())
         unknown = {c for q in questions for c in q["relevant"]} - set(citation_of.values())
@@ -61,7 +64,11 @@ def main() -> None:
         for method in METHODS:
             ranks = []
             for q in questions:
-                ranked = [citation_of[chunk_id] for chunk_id, _ in search(conn, q["question"], method, DEPTH)]
+                depth = len(citation_of) if args.one_law else DEPTH
+                ranked = [citation_of[chunk_id] for chunk_id, _ in search(conn, q["question"], method, depth)]
+                if args.one_law:
+                    law = q["relevant"][0].split(" § ")[0]
+                    ranked = [c for c in ranked if c.startswith(f"{law} § ")][:DEPTH]
                 ranks.append(first_hit_rank(ranked, set(q["relevant"])))
             print(f"{method:7} all         {fmt(summarize(ranks))}")
             for kind in kinds:
